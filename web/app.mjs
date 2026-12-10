@@ -104,6 +104,11 @@ async function detail(id){
  if($('#reclaim'))$('#reclaim').onclick=()=>review('Return inventory','Transfer remaining sale tokens from the vault to the issuer.','Confirm with wallet',()=>chain.reclaim(s),key);
 }
 async function receipts(){
+ if(!chain.connected()){
+   $('#main').innerHTML='<div class="account-connect panel"><h1>Your receipts</h1><p>Connect your Solana wallet to see your commitments, allocations and settlement transactions.</p><button class="button big" id="connectHere">Connect a Solana wallet</button><a class="text-link" href="#guide">How settlement works</a></div>';
+   $('#connectHere').onclick=showWallet;
+   return;
+ }
  $('#main').innerHTML=intro('Your receipts','Review your open commitments and confirmed settlement transactions.')+'<div id="positions" class="cards"></div><section class="section"><div class="head"><h2>Transaction history</h2></div><div id="history" class="cards"></div></section>';
  const wallet=chain.connected(),positions=$('#positions');
  if(!wallet)positions.innerHTML='<div class="panel empty"><div><h3>Connect to view receipts</h3><p>Receipts are tied to the subscribing wallet.</p></div><button id="connectHere">Connect wallet</button></div>';
