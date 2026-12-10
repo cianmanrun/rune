@@ -12,6 +12,7 @@ await build({
 });
 
 const entries={
+ 'rune/GM8EysYT8NRSsoULdeYShbRsUdhoUoiB9EN4eW3YETCH':'bitcoin-rune/971505%3A1052',
  'create':'studio','create/bitcoin':'studio/bitcoin','create/pons':'studio/pons','create/zero':'studio/pool','runes':'runes','coins':'runes','account':'receipts','docs':'guide','verify':'verify','migrate':'migrate','revenue':'revenue','buyback':'buyback','rewards':'rewards','mining':'mining','terms':'terms','privacy':'privacy','launch-api':'developers','zero':'markets','rune-pools':'markets','zero/launch':'studio/pool','rune-pools/launch':'studio/pool','zero/swap':'swap','swap':'swap','curves':'markets','docs/why':'guide/overview','docs/vision':'guide/overview','docs/launch':'guide/launch','docs/ai-runes':'guide/agent','docs/zero':'guide/pools','docs/trading':'guide/markets','docs/bonding-curve':'guide/pricing','docs/creator-fees':'guide/routing','docs/invite':'guide/sharing','docs/rune-names':'guide/names','docs/verify':'guide/reserve','docs/etchy-token':'guide/token','docs/token':'guide/token'
 };
 for(const article of articles)entries['docs/'+article[1]]='guide/'+article[1];
