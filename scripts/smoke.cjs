@@ -27,6 +27,17 @@ const assert = require('node:assert/strict');
     await page.locator('#etch input[name="name"]').fill('RUNE•BELL');
     const [download] = await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Download batch.yaml'}).click()]).catch(async e => { console.error(await page.locator('#main').innerText(), await page.locator('#etch').evaluate(form => [...new FormData(form)])); throw e; });
     assert.equal(download.suggestedFilename(),'batch.yaml');
+    const go=hash=>page.evaluate(value=>location.hash=value,hash);
+    await go('runes');await page.getByRole('searchbox',{name:'Search Runes'}).fill('nonexistent-mint');await page.getByText('No matching Runes.').waitFor();
+    await page.getByRole('searchbox',{name:'Search Runes'}).fill('RuneBell');await page.locator('.is-platform').waitFor();
+    await go('guide/fees');await page.getByRole('heading',{name:'Fees and issuer proceeds'}).waitFor();
+    await page.getByRole('searchbox',{name:'Find a guide'}).fill('no-such-article');await page.getByText('No matching guides.').waitFor();
+    await go('verify');await page.getByLabel('Solana mint address').fill('invalid');await page.getByRole('button',{name:'Look up registration'}).click();assert.ok(await page.locator('#proof').innerText());
+    await go('migrate');await page.getByLabel('Bitcoin Rune ID').fill('850000:1');await page.getByLabel('Bitcoin reserve transaction').fill('a'.repeat(64));await page.getByLabel('Solana mint').fill('11111111111111111111111111111111');await page.getByLabel('Issuer public key').fill('11111111111111111111111111111111');await page.getByLabel('Rune name',{exact:true}).fill('RUNE');
+    const [record]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Export asset record'}).click()]);assert.equal(record.suggestedFilename(),'runebell-asset.json');
+    for(const [route,title] of Object.entries({revenue:'Revenue & fees',developers:'Integration reference',markets:'Pools & trading',treasury:'Treasury programs',buyback:'Buyback & burn',rewards:'Holder rewards',mining:'Mining',privacy:'Privacy & storage',terms:'Using RuneBell'})){
+      await go(route);await page.getByRole('heading',{name:title,exact:true}).waitFor();
+    }
     await page.click('#wallet');
     await page.locator('dialog[open]').waitFor();
     assert.deepEqual(errors,[]);
