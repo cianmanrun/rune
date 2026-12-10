@@ -88,3 +88,25 @@ dialog{background:#101010;color:var(--ink);border:1px solid var(--line-2);border
  outline: 2px solid #ffa766;
  outline-offset: 2px;
 }
+
+/* Keep the home identity, introduction and actions on the same center axis. */
+.hero.hero-short {
+ grid-template-rows: auto auto;
+ align-content: center;
+ row-gap: clamp(20px, 3.4vh, 34px);
+ padding-block: clamp(30px, 5vh, 56px);
+}
+.hero-short .hero-foot {
+ grid-template-columns: minmax(0, 1fr);
+ justify-items: center;
+ gap: clamp(16px, 2.4vh, 24px);
+ text-align: center;
+}
+.hero-short .hero-kicker {
+ max-width: min(100%, 36ch);
+ text-wrap: balance;
+}
+.hero-short .hero-actions {
+ justify-content: center;
+ max-width: 100%;
+}
