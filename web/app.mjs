@@ -1,4 +1,4 @@
-import {externalGrid,externalDetail,refreshExternal} from './external-runes.mjs';
+import {featuredRunes,externalGrid,externalDetail,refreshExternal} from './external-runes.mjs';
 import {createStudio} from './creator.mjs';
 import {bitcoinInspector} from './bitcoin-tools.mjs';
 import {quoteLab,periodLedger} from './market-tools.mjs';
@@ -66,8 +66,10 @@ function listSales(query='',status='',sort='newest',limit=6,home=false){
    return b.opens-a.opens;
  });
  const pinned=!all.some(isPlatformSale)&&!status&&('runebell official platform token '+chain.config.platformMint).toLowerCase().includes(needle)?boardCard(null):'';
- const cards=pinned+launches.map(boardCard).join('');
- const external=status?'':externalGrid({query,sort,limit,home,exclude:all.map(s=>s.rune)});
+ const saleIds=all.map(s=>s.rune);
+ const featured=home?featuredRunes(saleIds):{cards:'',ids:[]};
+ const cards=pinned+launches.map(boardCard).join('')+featured.cards;
+ const external=status?'':externalGrid({query,sort,limit,home,exclude:[...saleIds,...featured.ids]});
  return (cards?'<div class="lp-grid coin-cards">'+cards+'</div>':external?'':'<p class="status-msg muted">No matching Runes.</p>')+warning+external;
 }
 function previewMarkup(){return '<section class="section"><div class="head"><h2>Allocation preview</h2></div><div class="two">'+panel('Try a subscription','<p>Change the demand to see what one wallet receives at close. These figures are examples.</p><div class="inputs"><label>Your requested lots<input id="order" type="number" min="1" max="5000" value="100"></label><label>Other wallets’ lots<input id="others" type="number" min="0" max="100000" value="1900"></label></div><p class="aside-note">1,000 lots offered · 0.01 SOL per lot · minimum 200 lots</p>')+'<div class="panel receipt"><small class="kicker">Settlement estimate</small><dl id="calc" class="lines"></dl></div></div></section>'}

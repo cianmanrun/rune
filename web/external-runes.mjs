@@ -30,8 +30,13 @@ function avatar(r){
  const art=artwork[r.id];
  return '<span class="lp-avatar card rune-avatar">'+(art?'<img alt="'+esc(r.name)+' logo" loading="lazy" src="./rune-art/'+r.id.replace(':','-')+'.webp">':'<strong title="On-chain Rune symbol">'+esc(r.symbol)+'</strong>')+'</span>';
 }
-function card(r){
- return '<a class="lp-card coin-card" href="#bitcoin-rune/'+encodeURIComponent(r.id)+'"><div class="coin-card-media">'+avatar(r)+'<span class="coin-card-badge">Bitcoin Rune</span></div><div class="coin-card-body"><div class="coin-card-head"><strong>'+esc(r.name)+'</strong></div><span class="coin-card-name">Rune '+esc(r.id)+'</span><p class="coin-card-desc">'+num(r.holders)+' holders · '+num(r.txs)+' transactions</p><span class="text-link">View Rune ↗</span></div></a>';
+function card(r,featured=false){
+ return '<a class="lp-card coin-card" href="#bitcoin-rune/'+encodeURIComponent(r.id)+'"><div class="coin-card-media">'+avatar(r)+'<span class="coin-card-badge">'+(featured===true?'Featured · Bitcoin Rune':'Bitcoin Rune')+'</span></div><div class="coin-card-body"><div class="coin-card-head"><strong>'+esc(r.name)+'</strong></div><span class="coin-card-name">Rune '+esc(r.id)+'</span><p class="coin-card-desc">'+num(r.holders)+' holders · '+num(r.txs)+' transactions</p><span class="text-link">View Rune ↗</span></div></a>';
+}
+export function featuredRunes(exclude){
+ const ids=['840000:3','840000:28'];
+ const rows=ids.filter(id=>!exclude.includes(id)).map(id=>feed.rows.find(r=>r.id===id)||fallback.rows.find(r=>r.id===id)).filter(Boolean);
+ return {cards:rows.map(r=>card(r,true)).join(''),ids:rows.map(r=>r.id)};
 }
 export function externalGrid({query='',limit=6,sort='',home=false,exclude=[]}={}){
  const needle=compact(query.trim()),seen=new Set(exclude);
@@ -41,7 +46,7 @@ export function externalGrid({query='',limit=6,sort='',home=false,exclude=[]}={}
  else if(!home&&sort==='newest')rows.sort((a,b)=>(b.etched||0)-(a.etched||0));
  else rows.sort((a,b)=>(b.holders||0)-(a.holders||0));
  const footer=home?'<a class="text-link" href="#runes">Browse directory ↗</a>':rows.length>limit?'<button type="button" id="more-external">Show more Runes</button>':'';
- return '<section class="rb-external"><div class="coins-preview-head"><div><span class="kicker">External directory · Bitcoin mainnet</span><h2>Bitcoin Runes</h2></div></div><p class="muted"><a href="'+listUrl+'" target="_blank" rel="noopener">UniSat ↗</a> · '+(live?'Fetched':'Saved snapshot')+' '+esc(new Date(feed.at).toLocaleString())+' · '+Math.min(limit,rows.length)+' of '+rows.length+'</p><div class="lp-grid coin-cards">'+rows.slice(0,limit).map(card).join('')+'</div>'+footer+'</section>';
+ return '<section class="rb-external"><div class="coins-preview-head"><div><span class="kicker">External directory · Bitcoin mainnet</span><h2>Bitcoin Runes</h2></div></div><p class="muted"><a href="'+listUrl+'" target="_blank" rel="noopener">UniSat ↗</a> · '+(live?'Fetched':'Saved snapshot')+' '+esc(new Date(feed.at).toLocaleString())+' · '+Math.min(limit,rows.length)+' of '+rows.length+'</p><div class="lp-grid coin-cards">'+rows.slice(0,limit).map(r=>card(r)).join('')+'</div>'+footer+'</section>';
 }
 export async function externalDetail(raw){
  const main=document.querySelector('#main'),body=document.createElement('section');main.className='shell coins-page rb-page';main.replaceChildren(body);
