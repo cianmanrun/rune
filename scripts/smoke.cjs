@@ -1,0 +1,21 @@
+const {chromium} = require('playwright');
+const assert = require('node:assert/strict');
+(async () => {
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage({viewport:{width:390,height:844}});
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.goto('http://localhost:4173/');
+    await page.locator('#calc').getByText('50 lots', {exact:true}).waitFor();
+    await page.fill('#others','0');
+    await page.locator('#calc').getByText('0 lots', {exact:true}).waitFor();
+    for (const [route, title] of Object.entries({studio:'Launch studio',etch:'Prepare a Rune',receipts:'Your receipts',guide:'Protocol guide'})) {
+      await page.evaluate(hash => location.hash = hash, route);
+      await page.getByRole('heading',{name:title,exact:true}).first().waitFor();
+    }
+    await page.click('#wallet');
+    await page.locator('dialog[open]').waitFor();
+    assert.deepEqual(errors,[]);
+  } finally { await browser.close(); }
+})().catch(error=>{console.error(error);process.exitCode=1});
