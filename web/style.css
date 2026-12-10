@@ -16,3 +16,8 @@ button:disabled{opacity:.45;cursor:default}
 #main .empty,.activity-list{padding:20px}.cards{margin-block:16px}.card{border:1px solid var(--line);border-radius:14px}.head,.spread{display:flex;justify-content:space-between;align-items:center;gap:12px}.proof-tile{display:grid;gap:6px}.proof-label{font-size:13px;color:var(--muted)}.proof-value{font-size:clamp(18px,2.6vw,36px)}.addr{overflow-wrap:anywhere}.create-page>.two{max-width:780px;margin-inline:auto}.create-page>.tabbar{justify-content:center}.create-page>.section,.account-page>.section{padding-block:32px}.protocol-page{padding-block:40px}.docs-side nav a,.docs-toc a{display:block;padding:6px 0}.docs-article details{margin:16px 0}.docs-article summary{cursor:pointer}
 dialog{background:#101010;color:var(--ink);border:1px solid var(--line-2);border-radius:18px;padding:24px;width:min(430px,90vw)}dialog::backdrop{background:#000a}#dismiss{float:right}#notice:not(:empty){position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:80;background:#191919;border:1px solid var(--line-2);border-radius:14px;padding:12px 20px}#main .status:empty{display:none}
 @media(max-width:650px){#main .inputs{grid-template-columns:1fr}}
+
+.coin-card.is-platform .lp-avatar.card,
+.coin-card.is-platform .lp-avatar.card img {
+  background: #000;
+}
