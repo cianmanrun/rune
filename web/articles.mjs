@@ -250,5 +250,101 @@ export const articles = [
     "Drafts and the recent transaction list are saved in this browser. Use the original browser for a saved draft, and reconnect the subscribing wallet to read outstanding on-chain receipts.",
     "#studio",
     "Open saved drafts"
+  ],
+  [
+    "Issuers",
+    "venues",
+    "Venue selection",
+    "Choose a deliverable before choosing a trading venue.",
+    "Solana venue briefs",
+    "Meteora, pump.fun and Raydium accept different market structures. The studio captures the desired pair, opening contribution and fee routing in a portable brief. The kit contains no signed transaction and does not allocate liquidity. The receiving operator must validate every requested setting against the venue it actually deploys.",
+    "Bitcoin and EVM briefs",
+    "Choose the Bitcoin curve option for a BTC-denominated project. Choose Pons for a cbBTC-oriented EVM brief and specify the operator address. Keep the Bitcoin Rune record, the quote asset and any EVM contract address as separate identifiers.",
+    "#studio/meteora",
+    "Prepare a venue brief"
+  ],
+  [
+    "Issuers",
+    "pools",
+    "Native Rune pool planning",
+    "Prepare a pool specification before committing liquidity.",
+    "Supply and quote assets",
+    "Choose a fixed allocation or a release schedule. Record whole-unit supply independently of the amount seeded into a pool. Specify the quote currency, opening contribution and whether the quote asset is the venue default. When a custom asset is requested, record its identity so the operator can distinguish it from a similarly named token.",
+    "Review a quote",
+    "Use the swap preview to reason about a constant-product model. Enter reserve balances and input in base units. A quote calculated with stale or hypothetical reserves is not an executable price. A production pool also needs a verified address, trading fee, liquidity and signing path.",
+    "#studio/pool",
+    "Prepare a Rune pool"
+  ],
+  [
+    "Issuers",
+    "agent",
+    "Agent-managed project brief",
+    "Document a proposed agent’s responsibilities and authorization boundary.",
+    "Mandate and limits",
+    "Select Agent-managed concept in an external venue plan. Record what the agent may do, its reporting interval, who can approve spending and what should happen when data is unavailable. Distinguish a content-generating agent from a signer with authority over treasury funds.",
+    "Handoff and publication",
+    "The mandate travels inside launch.json. It does not create an agent, provision credentials or grant authority to a spending account. To implement the proposal, the operator must provide a separate service, signer policy and inspectable transaction history.",
+    "#studio/meteora",
+    "Configure a project"
+  ],
+  [
+    "Issuers",
+    "routing",
+    "Fee recipients and payout design",
+    "Make distribution instructions unambiguous for an operator.",
+    "Wallet split",
+    "Enter one recipient and percentage per line. Splits must total 100 and each recipient must be unique. If the actual collected fee were 0.02 units, a 75/25 split would allocate 0.015 and 0.005 units before rounding. Describe how any unrepresentable remainder should be handled by the venue.",
+    "Holder distribution",
+    "Specify the eligible mint or Rune, snapshot rule, minimum balance, rounding and where holders can verify their payout. The exporter records this policy; no holder snapshot, entitlement or payment exists until the operator implements and publishes it.",
+    "#studio/raydium",
+    "Plan fee routing"
+  ],
+  [
+    "Issuers",
+    "distribution",
+    "Supply and mining schedules",
+    "Describe when an externally managed supply becomes available.",
+    "Choose a release schedule",
+    "Set the amount per tranche and interval in blocks. A schedule of 2,000 units per 144 blocks on a 100,000-unit supply has 50 full tranches. If the tranche size does not divide the supply exactly, the operator must define how the final partial tranche is released.",
+    "Separate issuance from release",
+    "The exported Bitcoin etching currently premines the full supply. A mining schedule in the external brief describes a proposed later distribution of those units. It does not change ord mint terms or create proof-of-work rewards. Check the operator’s implementation and evidence before describing a program as live.",
+    "#studio/pool",
+    "Plan a distribution"
+  ],
+  [
+    "Developers",
+    "kit",
+    "Launch kit format",
+    "A portable handoff for issuers, Bitcoin operators and venue integrators.",
+    "File structure",
+    "The ZIP stores four files at its root. metadata.json uses logo.png as a relative image reference. batch.yaml also refers to that local PNG. launch.json records version 1 plus the values that apply to the selected launch path. Numeric inputs are represented as strings to preserve whole-unit and decimal precision.",
+    "Recommended import checks",
+    "Open the files as data. Check the version and expected venue, validate all amounts and network identifiers, and confirm the four files belong to the same review. Re-run time and network validation at submission because saved parameters can become stale. A ZIP file is a preparation artifact, not proof of deployment.",
+    "#studio",
+    "Build a kit"
+  ],
+  [
+    "Getting started",
+    "sharing",
+    "Share a project",
+    "Give reviewers the correct artifact for the project’s stage.",
+    "Before publication",
+    "For design or operator review, share the exported kit. It includes the exact artwork, public links, project identity and economic instructions. A #studio link containing a draft UUID only finds the draft in the browser that stored it. It does not upload or synchronize the draft.",
+    "After publication",
+    "Share the registered sale URL with its mint and network. A reviewer can use the directory and verifier independently before connecting a wallet. A shared URL does not grant a referral balance or reward; RuneBell has no published referral payout program.",
+    "#runes",
+    "Find a public listing"
+  ],
+  [
+    "Developers",
+    "failures",
+    "Integration errors and recovery",
+    "Differentiate malformed input, a disconnected RPC and a rejected instruction.",
+    "Read failures",
+    "An invalid public key is a local input error. A missing asset account means the mint has no matching attestation on the configured network. A mismatched genesis hash or non-executable program indicates a deployment configuration problem. Report these outcomes separately instead of displaying an empty market for every failure.",
+    "Write failures",
+    "Check time windows, issuer identity, inventory size and wallet funds before submitting. If signing succeeds but confirmation is uncertain, inspect the signature and account state before resubmitting. A repeated subscribe instruction can increase the same wallet’s commitment.",
+    "#developers",
+    "Integration reference"
   ]
 ];

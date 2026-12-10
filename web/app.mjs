@@ -1,4 +1,5 @@
 import {createStudio} from './creator.mjs';
+import {quoteLab,periodLedger} from './market-tools.mjs';
 import * as pages from './pages.mjs';
 import "./backdrop.mjs";
 import {integer,solToLamports,sol,terms,allocation,runeName,etchingFile} from './rules.mjs';
@@ -147,11 +148,13 @@ async function render(){
  if(page==='platform')platform();else if(page==='runes')runes();else if(page==='allocation')calculator();else if(page==='studio')studio(id);else if(page==='etch')etch();else if(page==='guide')pages.docs(id);
  else if(page==='verify')pages.verify(id);
  else if(page==='migrate')pages.intake();
- else if(page==='revenue')pages.accounting(state);
+ else if(page==='revenue'){pages.accounting(state);periodLedger(state)}
+ else if(page==='swap')quoteLab();
  else if(['treasury','markets','buyback','rewards','mining'].includes(page))pages.programs(page);
  else if(page==='developers')pages.developers();
  else if(['privacy','terms'].includes(page))pages.siteInfo(page);
  else if(page==='receipts'){await receipts();if(route()==='receipts')issuerDashboard();}else if(page==='sale')await detail(id);else desk();
+ pages.enrich(page);
  document.title='RuneBell — '+({desk:'Launch desk',platform:'Platform token',runes:'Runes',allocation:'Allocation preview',studio:'Launch studio',etch:'Prepare a Rune',guide:'Protocol guide',receipts:'Receipts',sale:'Launch'}[page]||$('#main h1')?.textContent||'Launch desk');
 }
 addEventListener('hashchange',()=>{render().catch(e=>notify(e.message));window.scrollTo(0,0)});
