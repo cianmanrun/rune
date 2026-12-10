@@ -41,3 +41,12 @@ dialog{background:#101010;color:var(--ink);border:1px solid var(--line-2);border
 .nav-actions .rb-x{flex:none;display:inline-flex;align-items:center;justify-content:center;width:34px;height:36px;color:inherit}.rb-x:hover,.rb-x:focus-visible{color:#ffa66d}
 
 #program-activity>section{min-width:0}#program-activity h3{font-size:14px;margin:15px 0 6px}#program-activity small{display:block;margin-bottom:6px}#program-activity .rb-activity-row span{overflow-wrap:anywhere}
+
+/* The canvas paints individual LEDs; a second sampling mask would erase the fine traces. */
+.backdrop .led{mask-image:none;-webkit-mask-image:none;filter:none}
+@keyframes rb-brand-arrive{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:no-preference){
+ .hero .rb-brand-xl{animation:rb-brand-arrive .8s cubic-bezier(.2,.72,.24,1) both}
+ .hero .rb-ca{animation:rb-brand-arrive .65s .12s both}
+ .hero .hero-foot{animation:rb-brand-arrive .74s .16s both}
+}
