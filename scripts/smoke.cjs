@@ -4,9 +4,11 @@ const assert = require('node:assert/strict');
   const browser = await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
   try {
     const page = await browser.newPage({viewport:{width:390,height:844}});
+    page.setDefaultTimeout(10000);
+    page.setDefaultNavigationTimeout(12000);
     const errors = [];
-    page.on('pageerror', error => errors.push(error.message));
-    await page.goto('http://localhost:4173/');
+    page.on('pageerror', error => {errors.push(error.message);console.error(error.stack)});
+    await page.goto('http://127.0.0.1:4173/');
     await page.locator('#calc').getByText('50 lots', {exact:true}).waitFor();
     await page.fill('#others','0');
     await page.locator('#calc').getByText('0 lots', {exact:true}).waitFor();
