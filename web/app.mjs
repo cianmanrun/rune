@@ -36,20 +36,24 @@ async function refresh(){
 function phase(s){return now()<s.opens?'Scheduled':now()<s.closes?'Open':s.total<s.minimum?'Refundable':'Settled'}
 const isPlatformSale = sale => Boolean(chain.config.platformMint) && sale.mint === chain.config.platformMint;
 function boardCard(sale){
- const official=isPlatformSale(sale);
- const media=official?'<img src="./brand/runebell.png" alt="" style="position:absolute;inset:0;width:100%;height:100%">':'<strong>'+esc(sale.name.slice(0,1))+'</strong>';
- return '<a class="lp-card coin-card'+(official?' is-platform':'')+'" href="#sale/'+esc(sale.id)+'"><div class="coin-card-media"><span class="lp-avatar card">'+media+'</span><span class="coin-card-badge">'+(official?'Platform token':phase(sale))+'</span></div><div class="coin-card-body"><div class="coin-card-head"><strong>'+esc(sale.name)+'</strong></div><span class="coin-card-name">Rune '+esc(sale.rune)+'</span><p class="coin-card-desc">'+pretty(sale.lots)+' lots · '+sol(sale.price)+' SOL per lot</p><span class="text-link">View launch ↗</span></div></a>';
+ const official=!sale||isPlatformSale(sale);
+ const name=sale?sale.name:'RuneBell';
+ const href=sale?'#sale/'+esc(sale.id):'#platform';
+ const subtitle=sale?'Rune '+esc(sale.rune):'Official platform token';
+ const summary=sale?pretty(sale.lots)+' lots · '+sol(sale.price)+' SOL per lot':(chain.config.platformMint?'Contract address available':'CA pending');
+ const media=official?'<img src="./brand/runebell.png" alt="" style="position:absolute;inset:0;width:100%;height:100%">':'<strong>'+esc(name.slice(0,1))+'</strong>';
+ return '<a class="lp-card coin-card'+(official?' is-platform':'')+'" href="'+href+'"><div class="coin-card-media"><span class="lp-avatar card">'+media+'</span><span class="coin-card-badge">'+(official?'Platform token':phase(sale))+'</span></div><div class="coin-card-body"><div class="coin-card-head"><strong>'+esc(name)+'</strong></div><span class="coin-card-name">'+subtitle+'</span><p class="coin-card-desc">'+summary+'</p><span class="text-link">'+(sale?'View launch':'Token details')+' ↗</span></div></a>';
 }
 function platform(){
  const sale=state.sales.find(s=>isPlatformSale(s)&&s.opens<=now());
  if(sale){location.replace('#sale/'+sale.id);return;}
- $('#main').innerHTML=intro('RuneBell platform token','Official token information.')+panel('Issuance details','<p>Confirmed launch details will appear here.</p><a class="text-link" href="#runes">Browse Runes ↗</a>');
+ $('#main').innerHTML=intro('RuneBell platform token','Official token information.')+panel('Issuance details','<p class="addr">Contract address (CA) · '+esc(chain.config.platformMint||'Pending')+'</p><a class="text-link" href="#runes">Browse Runes ↗</a>');
 }
 function listSales(){
- if(state.error)return panel('Connection unavailable','<p>'+esc(state.error)+'</p><button id="retry">Retry connection</button>');
+ const warning=state.error?panel('Connection unavailable','<p>'+esc(state.error)+'</p><button id="retry">Retry connection</button>'):'';
  const launches=state.sales.filter(s=>s.opens<=now()).sort((a,b)=>Number(isPlatformSale(b))-Number(isPlatformSale(a))||b.opens-a.opens);
- if(!launches.length)return '<p class="status-msg muted">No Rune launches yet.</p>';
- return '<div class="lp-grid coin-cards">'+launches.map(boardCard).join('')+'</div>';
+ const pinned=launches.some(isPlatformSale)?'':boardCard(null);
+ return '<div class="lp-grid coin-cards">'+pinned+launches.map(boardCard).join('')+'</div>'+warning;
 }
 function previewMarkup(){return '<section class="section"><div class="head"><h2>Allocation preview</h2></div><div class="two">'+panel('Try a subscription','<p>Change the demand to see what one wallet receives at close. These figures are examples.</p><div class="inputs"><label>Your requested lots<input id="order" type="number" min="1" max="5000" value="100"></label><label>Other wallets’ lots<input id="others" type="number" min="0" max="100000" value="1900"></label></div><p class="aside-note">1,000 lots offered · 0.01 SOL per lot · minimum 200 lots</p>')+'<div class="panel receipt"><small class="kicker">Settlement estimate</small><dl id="calc" class="lines"></dl></div></div></section>'}
 function drawCalc(){
