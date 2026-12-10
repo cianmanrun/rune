@@ -34,7 +34,7 @@ function card(r,featured=false){
  return '<a class="lp-card coin-card" href="#bitcoin-rune/'+encodeURIComponent(r.id)+'"><div class="coin-card-media">'+avatar(r)+'<span class="coin-card-badge">'+(featured===true?'Featured · Bitcoin Rune':'Bitcoin Rune')+'</span></div><div class="coin-card-body"><div class="coin-card-head"><strong>'+esc(r.name)+'</strong></div><span class="coin-card-name">Rune '+esc(r.id)+'</span><p class="coin-card-desc">'+num(r.holders)+' holders · '+num(r.txs)+' transactions</p><span class="text-link">View Rune ↗</span></div></a>';
 }
 export function featuredRunes(exclude){
- const ids=['840000:3','840000:28'];
+ const ids=['840000:3','840000:28','840000:41','840000:35','845764:84','840022:28','840010:907','840000:45'];
  const rows=ids.filter(id=>!exclude.includes(id)).map(id=>feed.rows.find(r=>r.id===id)||fallback.rows.find(r=>r.id===id)).filter(Boolean);
  return {cards:rows.map(r=>card(r,true)).join(''),ids:rows.map(r=>r.id)};
 }
