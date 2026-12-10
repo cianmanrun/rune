@@ -1,4 +1,4 @@
-﻿# Etchy 公开前端本地版
+# RuneBell
 
 双击 Start-Etchy.cmd，打开 http://127.0.0.1:18643/ 。需要 Python 3.10 或更高版本，启动只用标准库。关闭服务窗口后需要重新启动。也可运行 python server.py 18643。
 

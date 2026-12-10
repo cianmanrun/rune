@@ -1,7 +1,7 @@
 {
-  "name": "Etchy: Bitcoin Runes",
-  "short_name": "Etchy",
-  "description": "Launch and trade real Bitcoin Runes at Solana speed. Pay with SOL or BTC.",
+  "name": "RuneBell",
+  "short_name": "RuneBell",
+  "description": "Explore Bitcoin Runes with RuneBell.",
   "id": "/",
   "start_url": "/",
   "scope": "/",
@@ -9,7 +9,9 @@
   "orientation": "portrait",
   "background_color": "#050505",
   "theme_color": "#050505",
-  "categories": ["finance"],
+  "categories": [
+    "finance"
+  ],
   "icons": [
     {
       "src": "/brand/icon-192.png",
@@ -31,9 +33,21 @@
     }
   ],
   "shortcuts": [
-    { "name": "Runes", "url": "/runes" },
-    { "name": "Launch a Rune", "url": "/create" },
-    { "name": "Etchy Zero", "url": "/zero" },
-    { "name": "Account", "url": "/account" }
+    {
+      "name": "Runes",
+      "url": "/runes"
+    },
+    {
+      "name": "Launch a Rune",
+      "url": "/create"
+    },
+    {
+      "name": "Etchy Zero",
+      "url": "/zero"
+    },
+    {
+      "name": "Account",
+      "url": "/account"
+    }
   ]
 }

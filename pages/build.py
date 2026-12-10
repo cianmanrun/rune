@@ -22,6 +22,7 @@ for key in ("scope","start_url","id"):m[key]=BASE
 for item in m.get("icons",[]):item["src"]=BASE+item["src"].lstrip("/")
 for item in m.get("shortcuts",[]):item["url"]=BASE+item["url"].lstrip("/")
 manifest.write_text(json.dumps(m),encoding="utf-8")
+code=code.replace('src:"/brand/runebell.png"', 'src:location.origin+"/rune/brand/runebell.png"')
 main.write_text(code,encoding="utf-8")
 for p in (OUT/"fonts").glob("*.css"):
     p.write_text(p.read_text(encoding="utf-8").replace("/fonts/",BASE+"fonts/"),encoding="utf-8")
