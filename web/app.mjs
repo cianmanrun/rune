@@ -1,3 +1,4 @@
+import {externalGrid,externalDetail,refreshExternal} from './external-runes.mjs';
 import {createStudio} from './creator.mjs';
 import {bitcoinInspector} from './bitcoin-tools.mjs';
 import {quoteLab,periodLedger} from './market-tools.mjs';
@@ -53,7 +54,7 @@ function platform(){
  if(sale){location.replace('#sale/'+sale.id);return}
  $('#main').innerHTML='<header class="coins-top"><span class="kicker">Platform token</span><div class="rb-identity"><img src="./brand/runebell.png" alt="" width="80" height="80"><h1 class="display">RuneBell</h1></div><p class="page-lead">Official token information and issuance record.</p></header><div class="two">'+panel('Token identifiers','<dl class="lines">'+line('Contract address (CA)',chain.config.platformMint||'Pending')+line('Verified launch','Awaiting registration')+'</dl>')+panel('Protocol economics','<p>Subscriptions settle at the price set by each issuer. Platform token information and sale receipts are published separately.</p><nav class="rb-related"><a class="text-link" href="#revenue">Revenue & fees ↗</a><a class="text-link" href="#treasury">Treasury programs ↗</a></nav>')+'</div><nav class="rb-related"><a class="text-link" href="#guide/token">Token guide ↗</a><a class="text-link" href="#verify">Verify a mint ↗</a><a class="text-link" href="#runes">Browse Runes ↗</a></nav>';
 }
-function listSales(query='',status='',sort='newest'){
+function listSales(query='',status='',sort='newest',limit=6,home=false){
  const warning=state.error?panel('Connection unavailable','<p>'+esc(state.error)+'</p><button id="retry">Retry connection</button>'):'';
  const needle=query.trim().toLowerCase();
  const all=state.sales.filter(s=>s.opens<=now());
@@ -66,7 +67,8 @@ function listSales(query='',status='',sort='newest'){
  });
  const pinned=!all.some(isPlatformSale)&&!status&&('runebell official platform token '+chain.config.platformMint).toLowerCase().includes(needle)?boardCard(null):'';
  const cards=pinned+launches.map(boardCard).join('');
- return (cards?'<div class="lp-grid coin-cards">'+cards+'</div>':'<p class="status-msg muted">No matching Runes.</p>')+warning;
+ const external=status?'':externalGrid({query,sort,limit,home,exclude:all.map(s=>s.rune)});
+ return (cards?'<div class="lp-grid coin-cards">'+cards+'</div>':external?'':'<p class="status-msg muted">No matching Runes.</p>')+warning+external;
 }
 function previewMarkup(){return '<section class="section"><div class="head"><h2>Allocation preview</h2></div><div class="two">'+panel('Try a subscription','<p>Change the demand to see what one wallet receives at close. These figures are examples.</p><div class="inputs"><label>Your requested lots<input id="order" type="number" min="1" max="5000" value="100"></label><label>Other wallets’ lots<input id="others" type="number" min="0" max="100000" value="1900"></label></div><p class="aside-note">1,000 lots offered · 0.01 SOL per lot · minimum 200 lots</p>')+'<div class="panel receipt"><small class="kicker">Settlement estimate</small><dl id="calc" class="lines"></dl></div></div></section>'}
 function drawCalc(){
@@ -91,15 +93,18 @@ function issuerDashboard(){
 
 function desk(){
  $('#main').innerHTML=$('#home-layout').innerHTML;
- $('#launchRows').innerHTML=listSales();
+ const target=$('#launchRows');
+ const paint=()=>{target.innerHTML=listSales('','','',6,true);const retry=target.querySelector('#retry');if(retry)retry.onclick=async()=>{await refresh();desk()}};
+ paint();refreshExternal().then(changed=>{if(changed&&target.isConnected)paint()});
  showActivity();
  if($('#retry'))$('#retry').onclick=async()=>{await refresh();desk()};
 }
 function runes(){
- $('#main').innerHTML='<section class="shell coins-page"><header class="coins-top"><span class="kicker">Runes</span><h1 class="display">Every Rune on RuneBell</h1><p class="page-lead">Find a launch by name, mint, issuer or Bitcoin Rune ID.</p></header><form class="coins-toolbar rb-toolbar" id="filters"><label class="search-box"><input name="query" type="search" aria-label="Search Runes" placeholder="Search Runes"></label><label>Status <select name="phase"><option value="">All</option><option>Open</option><option>Settled</option><option>Refundable</option></select></label><label>Sort <select name="sort"><option value="newest">Newest</option><option value="demand">SOL requested</option><option value="name">Name</option></select></label></form><div id="directory-results" aria-live="polite"></div></section>';
+ $('#main').innerHTML='<section class="shell coins-page"><header class="coins-top"><span class="kicker">Runes</span><h1 class="display">Every Rune on RuneBell</h1><p class="page-lead">Search RuneBell launches and indexed Bitcoin Runes by name or identifier.</p></header><form class="coins-toolbar rb-toolbar" id="filters"><label class="search-box"><input name="query" type="search" aria-label="Search Runes" placeholder="Search Runes"></label><label>Status <select name="phase"><option value="">All</option><option>Open</option><option>Settled</option><option>Refundable</option></select></label><label>Sort <select name="sort"><option value="newest">Newest</option><option value="demand">SOL requested</option><option value="name">Name</option></select></label></form><div id="directory-results" aria-live="polite"></div></section>';
  const form=$('#filters');
- function update(){const f=form.elements;$('#directory-results').innerHTML=listSales(f.query.value,f.phase.value,f.sort.value);if($('#retry'))$('#retry').onclick=async()=>{await refresh();update()}}
- form.onsubmit=e=>e.preventDefault();form.oninput=update;update();
+ let limit=24;
+ function update(){const f=form.elements;$('#directory-results').innerHTML=listSales(f.query.value,f.phase.value,f.sort.value,limit);const more=$('#more-external');if(more)more.onclick=()=>{limit+=24;update()};if($('#retry'))$('#retry').onclick=async()=>{await refresh();update()}}
+ form.onsubmit=e=>e.preventDefault();form.oninput=()=>{limit=24;update()};update();refreshExternal().then(changed=>{if(changed&&form.isConnected)update()});
 }
 function calculator(){
  $('#main').innerHTML='<div class="shell create-page">'+previewMarkup()+'</div>';
@@ -146,7 +151,7 @@ async function render(){
  const [page,id]=route().split('/');
  document.querySelectorAll('nav a').forEach(a=>{if(a.hash==='#'+page)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  $('#main').className=['desk','runes','allocation'].includes(page)?'':'shell '+(page==='receipts'?'account-page':page==='guide'?'protocol-page':'create-page');
- if(page==='platform')platform();else if(page==='runes')runes();else if(page==='allocation')calculator();else if(page==='studio')studio(id);else if(page==='etch')etch();else if(page==='guide')pages.docs(id);
+ if(page==='bitcoin-rune')await externalDetail(id);else if(page==='platform')platform();else if(page==='runes')runes();else if(page==='allocation')calculator();else if(page==='studio')studio(id);else if(page==='etch')etch();else if(page==='guide')pages.docs(id);
  else if(page==='verify'){pages.verify(id);bitcoinInspector()}
  else if(page==='migrate')pages.intake();
  else if(page==='revenue'){pages.accounting(state);periodLedger(state)}
