@@ -34,10 +34,23 @@ async function refresh(){
  state.loading=false;
 }
 function phase(s){return now()<s.opens?'Scheduled':now()<s.closes?'Open':s.total<s.minimum?'Refundable':'Settled'}
+const starters = [
+ {id:'first-bell',symbol:'FIRST',name:'First Bell',description:'A small first round for a new community.',terms:{name:'FIRST•BELL',lots:'100',minimum:'25',price:'0.01'}},
+ {id:'night-shift',symbol:'NIGHT',name:'Night Shift',description:'A larger round with a lower price per lot.',terms:{name:'NIGHT•SHIFT',lots:'2000',minimum:'200',price:'0.001'}}
+];
+function boardCard({symbol,name,label,description,href,action,image}){
+ const media=image?'<img src="./brand/runebell.png" alt="">':'<strong>'+esc(symbol.slice(0,1))+'</strong>';
+ return '<a class="panel coin-card" style="display:grid" href="'+esc(href)+'"><div class="coin-card-media"><span class="lp-avatar card">'+media+'</span><span class="coin-card-badge">'+esc(label)+'</span></div><div class="coin-card-body"><div class="coin-card-head"><strong>'+esc(symbol)+'</strong></div><span class="coin-card-name">'+esc(name)+'</span><p class="coin-card-desc">'+esc(description)+'</p><span class="text-link">'+esc(action)+' ↗</span></div></a>';
+}
+function platform(){
+ $('#main').innerHTML=intro('RuneBell platform token','The official RuneBell token is in preparation.')+panel('Issuance details','<dl class="lines">'+line('Status','Prelaunch')+line('Verified mint','Pending issuance')+line('Subscription window','To be announced')+'</dl><a class="text-link" href="#runes">Browse Runes ↗</a>');
+}
 function listSales(){
- if(state.error)return panel('Connection unavailable','<p>'+esc(state.error)+'</p><button id="retry">Retry connection</button>');
- if(!state.sales.length)return '<div class="panel empty"><div><h3>'+ (state.active?'No launches yet':'The board opens with the first verified launch.')+'</h3><p>'+(state.active?'Create a launch for a registered Rune-backed mint.':'Mainnet subscriptions are closed. Explore the allocation model or prepare your launch terms.')+'</p></div><a class="btn light" href="#studio">Launch studio ↗</a></div>';
- return '<div class="cards">'+[...state.sales].sort((a,b)=>b.opens-a.opens).map(s=>'<article class="card spread"><div><small class="tag">'+phase(s)+'</small><h3>'+esc(s.name)+'</h3><p>'+pretty(s.lots)+' lots · '+sol(s.price)+' SOL per lot</p></div><a class="btn light" href="#sale/'+esc(s.id)+'">View launch</a></article>').join('')+'</div>';
+ const official=boardCard({symbol:'RUNEBELL',name:'RuneBell platform token',label:'Platform token',description:'Prelaunch · Issuance details will appear here when confirmed.',href:'#platform',action:'Token details',image:true});
+ const sales=[...state.sales].sort((a,b)=>b.opens-a.opens).map(s=>boardCard({symbol:s.name,name:phase(s),label:'Launch',description:pretty(s.lots)+' lots · '+sol(s.price)+' SOL per lot',href:'#sale/'+s.id,action:'View launch'}));
+ const templates=starters.map(s=>boardCard({...s,label:'Template',href:'#studio/'+s.id,action:'Use launch template'}));
+ const warning=state.error?panel('Connection unavailable','<p>'+esc(state.error)+'</p><button id="retry">Retry connection</button>'):'';
+ return '<div class="coin-cards">'+[official,...sales,...templates].join('')+'</div>'+warning;
 }
 function previewMarkup(){return '<section class="section"><div class="head"><h2>Allocation preview</h2></div><div class="two">'+panel('Try a subscription','<p>Change the demand to see what one wallet receives at close. These figures are examples.</p><div class="inputs"><label>Your requested lots<input id="order" type="number" min="1" max="5000" value="100"></label><label>Other wallets’ lots<input id="others" type="number" min="0" max="100000" value="1900"></label></div><p class="aside-note">1,000 lots offered · 0.01 SOL per lot · minimum 200 lots</p>')+'<div class="panel receipt"><small class="kicker">Settlement estimate</small><dl id="calc" class="lines"></dl></div></div></section>'}
 function drawCalc(){
@@ -72,7 +85,8 @@ function parseDraft(form){
 }
 function studio(id){
  const existing=loadDrafts().find(x=>x.id===id);
- const d=existing?.data||defaults();
+ const starter=starters.find(s=>s.id===id);
+ const d=existing?.data||{...defaults(),...(starter?.terms||{})};
  $('#main').innerHTML=intro('Launch studio','Define the inventory, price and subscription window before opening a round.')+'<div class="tabbar"><a class="sel" href="#studio">Launch terms</a><a href="#etch">Prepare a new Rune</a></div><div class="two"><form class="lf-panel create-form" id="terms"><div class="inputs">'+field('Rune name','name',d.name)+field('Price per lot · SOL','price',d.price)+field('Lots offered','lots',d.lots)+field('Token base units per lot','lotAtoms',d.lotAtoms)+field('Minimum subscribed lots','minimum',d.minimum)+field('Subscription opens · local time','opens',d.opens,'datetime-local')+field('Subscription closes · local time','closes',d.closes,'datetime-local')+'<label class="wide">Registered Solana mint · optional for a draft<input name="mint" value="'+esc(d.mint)+'" spellcheck="false"></label></div><div class="actions"><button type="submit">Save draft</button><button type="button" id="publish" class="light" '+(!state.active?'disabled':'')+'>Open on chain</button></div><p class="status" id="formStatus" role="status"></p></form><aside><div class="panel receipt"><small class="kicker">Launch terms</small><h3 id="draftName">Your Rune</h3><dl class="lines" id="draftStats"></dl></div><div class="panel"><h3>Before opening</h3><p>The issuer locks the full sale inventory. The registered mint must be linked to a Bitcoin Rune by the reserve verifier.</p><div>'+badge()+'</div></div></aside></div><section class="section"><div class="head"><h2>Saved drafts</h2></div><div class="cards">'+(loadDrafts().map(x=>'<a class="card" href="#studio/'+esc(x.id)+'">'+esc(x.data.name)+' · '+esc(x.data.lots)+' lots</a>').join('')||'<p class="muted">Drafts saved in this browser will appear here.</p>')+'</div></section>';
  const form=$('#terms');
  const summarize=()=>{try{const d=Object.fromEntries(new FormData(form)),lots=integer(d.lots),price=solToLamports(d.price);$('#draftName').textContent=d.name||'Your Rune';$('#draftStats').innerHTML=line('Sale inventory',pretty(lots*integer(d.lotAtoms))+' base units')+line('Price per lot',sol(price)+' SOL')+line('Maximum proceeds',sol(lots*price)+' SOL')+line('Minimum demand',d.minimum+' lots')}catch{$('#draftStats').textContent='Enter valid launch terms.'}};
@@ -123,8 +137,8 @@ async function render(){
  const [page,id]=route().split('/');
  document.querySelectorAll('nav a').forEach(a=>{if(a.hash==='#'+page)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  $('#main').className=['desk','runes','allocation'].includes(page)?'':'shell '+(page==='receipts'?'account-page':page==='guide'?'protocol-page':'create-page');
- if(page==='runes')runes();else if(page==='allocation')calculator();else if(page==='studio')studio(id);else if(page==='etch')etch();else if(page==='guide'){guide();styleGuide();}else if(page==='receipts')await receipts();else if(page==='sale')await detail(id);else desk();
- document.title='RuneBell — '+({desk:'Launch desk',runes:'Runes',allocation:'Allocation preview',studio:'Launch studio',etch:'Prepare a Rune',guide:'Protocol guide',receipts:'Receipts',sale:'Launch'}[page]||'Launch desk');
+ if(page==='platform')platform();else if(page==='runes')runes();else if(page==='allocation')calculator();else if(page==='studio')studio(id);else if(page==='etch')etch();else if(page==='guide'){guide();styleGuide();}else if(page==='receipts')await receipts();else if(page==='sale')await detail(id);else desk();
+ document.title='RuneBell — '+({desk:'Launch desk',platform:'Platform token',runes:'Runes',allocation:'Allocation preview',studio:'Launch studio',etch:'Prepare a Rune',guide:'Protocol guide',receipts:'Receipts',sale:'Launch'}[page]||'Launch desk');
 }
 addEventListener('hashchange',()=>{render().catch(e=>notify(e.message));window.scrollTo(0,0)});
 await refresh();await render();
