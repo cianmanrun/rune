@@ -1,7 +1,7 @@
 const {chromium} = require('playwright');
 const assert = require('node:assert/strict');
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
   try {
     const page = await browser.newPage({viewport:{width:390,height:844}});
     const errors = [];
@@ -22,9 +22,9 @@ const assert = require('node:assert/strict');
     assert.equal(await page.locator('input[name="name"]').inputValue(), 'RUNE•BELL');
     await page.getByRole('link',{name:'Prepare a new Rune'}).click();
     await page.locator('input[name="name"]').fill('RUNE•BELL');
-    const pendingDownload = page.waitForEvent('download');
+    const download = page.waitForEvent('download');
     await page.getByRole('button',{name:'Download batch.yaml'}).click();
-    assert.equal((await pendingDownload).suggestedFilename(),'batch.yaml');
+    assert.equal((await download).suggestedFilename(),'batch.yaml');
     await page.click('#wallet');
     await page.locator('dialog[open]').waitFor();
     assert.deepEqual(errors,[]);
