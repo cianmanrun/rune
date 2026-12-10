@@ -2,5 +2,6 @@
   "cluster": "devnet",
   "rpc": "https://api.devnet.solana.com",
   "program": "",
-  "verifier": ""
+  "verifier": "",
+  "platformMint": ""
 }
