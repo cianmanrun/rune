@@ -1,14 +1,22 @@
 import {articles} from '../web/articles.mjs';
 import { build } from 'esbuild';
-import { mkdir, cp, writeFile } from 'node:fs/promises';
+import { mkdir, cp, writeFile, readFile } from 'node:fs/promises';
 await mkdir('dist', { recursive: true });
 for (const asset of ['index.html', 'style.css', 'layout.css', 'fonts', 'manifest.webmanifest', 'network.json', 'brand']) {
   await cp('web/' + asset, 'dist/' + asset, { recursive: true });
 }
+const artwork = JSON.parse(await readFile('web/rune-art.json','utf8'));
+const artworkSources = {};
+await mkdir('dist/rune-art',{recursive:true});
+for (const [id, art] of Object.entries(artwork)) {
+  if (!/^\d+:\d+$/.test(id)) throw new Error('Invalid artwork ID');
+  artworkSources[id] = art.source;
+  await writeFile('dist/rune-art/'+id.replace(':','-')+'.webp',Buffer.from(art.image.split(',')[1],'base64'));
+}
 await build({
   entryPoints: ['web/app.mjs'], outfile: 'dist/app.js', bundle: true,
   format: 'esm', target: 'es2022', platform: 'browser', minify: true,
-  define: { global: 'globalThis', 'process.env.NODE_ENV': '"production"' }
+  define: { __RUNE_ART_SOURCES__: JSON.stringify(artworkSources), global: 'globalThis', 'process.env.NODE_ENV': '"production"' }
 });
 
 const entries={

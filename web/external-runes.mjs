@@ -1,5 +1,5 @@
 import {mountMarket} from './rune-market.mjs';
-import artwork from './rune-art.json';
+const artwork=__RUNE_ART_SOURCES__;
 import fallback from './external-runes.json';
 const endpoint='https://open-api.unisat.io/v1/indexer/runes';
 const listUrl=endpoint+'/info-list?start=0&limit=300';
@@ -28,7 +28,7 @@ export async function refreshExternal(){
 const source=id=>endpoint+'/'+encodeURIComponent(id)+'/info';
 function avatar(r){
  const art=artwork[r.id];
- return '<span class="lp-avatar card rune-avatar">'+(art?'<img alt="'+esc(r.name)+' logo" loading="lazy" src="'+art.image+'">':'<strong title="On-chain Rune symbol">'+esc(r.symbol)+'</strong>')+'</span>';
+ return '<span class="lp-avatar card rune-avatar">'+(art?'<img alt="'+esc(r.name)+' logo" loading="lazy" src="./rune-art/'+r.id.replace(':','-')+'.webp">':'<strong title="On-chain Rune symbol">'+esc(r.symbol)+'</strong>')+'</span>';
 }
 function card(r){
  return '<a class="lp-card coin-card" href="#bitcoin-rune/'+encodeURIComponent(r.id)+'"><div class="coin-card-media">'+avatar(r)+'<span class="coin-card-badge">Bitcoin Rune</span></div><div class="coin-card-body"><div class="coin-card-head"><strong>'+esc(r.name)+'</strong></div><span class="coin-card-name">Rune '+esc(r.id)+'</span><p class="coin-card-desc">'+num(r.holders)+' holders · '+num(r.txs)+' transactions</p><span class="text-link">View Rune ↗</span></div></a>';
@@ -48,7 +48,7 @@ export async function externalDetail(raw){
  let id;try{id=decodeURIComponent(raw||'')}catch{id=''}
  if(!validId(id)){body.textContent='Invalid Rune ID.';return}
  const market=document.createElement('div');let mounted=false;
- const render=(r,note)=>{body.innerHTML='<header class="coins-top"><span class="kicker">External directory · Bitcoin mainnet</span>'+avatar(r)+'<h1 class="display addr">'+esc(r.name)+'</h1><p class="page-lead">Rune '+esc(r.id)+' · '+esc(r.symbol)+'</p></header><div class="panel rb-block"><h2>Rune record</h2><dl class="lines">'+[['Holders',num(r.holders)],['Transactions',num(r.txs)],['Etching block',r.id.split(':')[0]],['Transaction index',r.id.split(':')[1]]].map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+esc(v)+'</dd></div>').join('')+'</dl><p class="muted">'+esc(note)+'</p></div><nav class="rb-related">'+(artwork[id]?'<a href="'+artwork[id].source+'" target="_blank" rel="noopener">Artwork source ↗</a>':'')+'<a href="'+source(id)+'" target="_blank" rel="noopener">UniSat source ↗</a><a href="https://ordinals.com/rune/'+encodeURIComponent(id)+'" target="_blank" rel="noopener">Ord explorer ↗</a>'+(/^[0-9a-f]{64}$/.test(r.tx)&&!/^0+$/.test(r.tx)?'<a href="https://mempool.space/tx/'+r.tx+'" target="_blank" rel="noopener">Etching transaction ↗</a>':'')+'<a href="#runes">Back to Runes</a></nav>';body.querySelector('header').after(market);if(!mounted){mounted=true;mountMarket(market,r)}};
+ const render=(r,note)=>{body.innerHTML='<header class="coins-top"><span class="kicker">External directory · Bitcoin mainnet</span>'+avatar(r)+'<h1 class="display addr">'+esc(r.name)+'</h1><p class="page-lead">Rune '+esc(r.id)+' · '+esc(r.symbol)+'</p></header><div class="panel rb-block"><h2>Rune record</h2><dl class="lines">'+[['Holders',num(r.holders)],['Transactions',num(r.txs)],['Etching block',r.id.split(':')[0]],['Transaction index',r.id.split(':')[1]]].map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+esc(v)+'</dd></div>').join('')+'</dl><p class="muted">'+esc(note)+'</p></div><nav class="rb-related">'+(artwork[id]?'<a href="'+artwork[id]+'" target="_blank" rel="noopener">Artwork source ↗</a>':'')+'<a href="'+source(id)+'" target="_blank" rel="noopener">UniSat source ↗</a><a href="https://ordinals.com/rune/'+encodeURIComponent(id)+'" target="_blank" rel="noopener">Ord explorer ↗</a>'+(/^[0-9a-f]{64}$/.test(r.tx)&&!/^0+$/.test(r.tx)?'<a href="https://mempool.space/tx/'+r.tx+'" target="_blank" rel="noopener">Etching transaction ↗</a>':'')+'<a href="#runes">Back to Runes</a></nav>';body.querySelector('header').after(market);if(!mounted){mounted=true;mountMarket(market,r)}};
  const cached=feed.rows.find(r=>r.id===id);
  if(cached)render(cached,'UniSat · '+new Date(feed.at).toLocaleString());else body.textContent='Loading Rune record…';
  try{const res=await fetch(source(id),{signal:AbortSignal.timeout(8000)});if(!res.ok)throw Error();const j=await res.json();const row=j.code===0&&j.data&&normalize(j.data);if(!row||row.id!==id)throw Error();render(row,'UniSat · Fetched '+new Date().toLocaleString())}

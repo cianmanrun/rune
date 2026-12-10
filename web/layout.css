@@ -9,3 +9,5 @@
 .rune-avatar img{width:100%;height:100%;object-fit:contain;display:block}.coins-top>.rune-avatar{display:inline-grid;width:56px;height:56px;vertical-align:middle;margin:12px 0}.coins-top>.rune-avatar img{border-radius:inherit}
 
 .rb-market{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:16px;align-items:start}.rb-market>section{min-width:0}.market-controls{display:flex;flex-wrap:wrap;gap:4px;margin:14px 0}.market-controls button{font-size:12px;padding:5px 9px}.market-controls [aria-pressed=true]{color:#141414;background:#ffa66d}.market-table{overflow:auto;max-height:330px}.market-table table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:12px}.market-table th,.market-table td{text-align:left;white-space:nowrap;padding:7px;border-bottom:1px solid var(--line)}@media(max-width:800px){.rb-market{grid-template-columns:minmax(0,1fr)}}
+
+.rb-market>section:first-child:nth-last-child(3){grid-column:1/-1}

@@ -57,7 +57,7 @@ const assert = require('node:assert/strict');
     await rsic.locator('img').waitFor();
     await rsic.click();
     await page.getByRole('img',{name:'Candlestick and traded volume chart, UTC'}).waitFor();
-    assert.ok(await page.getByAltText('RSIC•GENESIS•RUNE logo').evaluate(img=>img.complete&&img.naturalWidth>0));
+    await page.getByAltText('RSIC•GENESIS•RUNE logo').evaluate(img=>img.decode());
     await page.getByRole('button',{name:'1h',exact:true}).click();
     await page.getByRole('button',{name:'BTC',exact:true}).click();
     assert.match(await page.locator('[data-chart]').innerText(),/BTC/);

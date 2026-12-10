@@ -42,6 +42,12 @@ export function mountMarket(root,asset){
  const venue='https://unisat.io/runes/market?tick='+encodeURIComponent(asset.name);
  root.className='rb-market';
  root.innerHTML='<section class="panel rb-block"><span class="kicker">Bitcoin market · UniSat</span><h2>Price chart</h2><div class="market-controls" data-period></div><div data-chart aria-live="polite"></div></section><section class="panel rb-block"><h2>Trading</h2><p>Buy listed lots or list your Runes using a Bitcoin wallet on UniSat.</p><a class="text-link" target="_blank" rel="noopener" href="'+venue+'">Trade '+safe(asset.name)+' on UniSat ↗</a><div class="market-controls" data-tabs></div><div data-rows aria-live="polite"></div></section>';
+ if(asset.id==='971505:1052'){
+  const pool=document.createElement('section');
+  pool.className='panel rb-block';
+  pool.innerHTML='<span class="kicker">Solana · Meteora</span><h2>ETCHY / WBTC</h2><p>The bridged token also trades in this Solana pool.</p><nav class="rb-related"><a href="https://dexscreener.com/solana/A17Ssu23iAdcwLx5YkZ7QxpgdLptpcsegfL9dBZJPhx2" target="_blank" rel="noopener">Pool chart and trades ↗</a><a href="https://etchy.fun/rune/GM8EysYT8NRSsoULdeYShbRsUdhoUoiB9EN4eW3YETCH" target="_blank" rel="noopener">Trade on Etchy ↗</a></nav>';
+  root.prepend(pool);
+ }
  let period='1D',btc=false,tab='Trades';
  const data={},errors={},pending=new Set();
  const el=k=>root.querySelector('[data-'+k+']');
