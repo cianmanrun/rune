@@ -1,0 +1,1 @@
+{"on":true,"chainId":4663,"pairs":["CBBTC"],"defaultPair":"CBBTC","minDevBuyWei":"1000000000000000","maxDevBuyWei":"2000000000000000000","launchWallet":"0xbccc9a01b8348fc651969e0dba1494f767c38e8e","fees":{"tradeBps":100,"ponsBps":30,"etchyBps":17.5,"holdersBps":39.375,"buybackBps":13.125,"routedBps":52.5}}
