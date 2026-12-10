@@ -47,8 +47,8 @@ function boardCard(sale){
 }
 function platform(){
  const sale=state.sales.find(s=>isPlatformSale(s)&&s.opens<=now());
- if(sale){location.replace('#sale/'+sale.id);return;}
- $('#main').innerHTML=intro('RuneBell platform token','Official token information.')+panel('Issuance details','<p class="addr">Contract address (CA) · '+esc(chain.config.platformMint||'Pending')+'</p><a class="text-link" href="#runes">Browse Runes ↗</a> · <a class="text-link" href="#guide/token">Platform token guide ↗</a>');
+ if(sale){location.replace('#sale/'+sale.id);return}
+ $('#main').innerHTML='<header class="coins-top"><span class="kicker">Platform token</span><div class="rb-identity"><img src="./brand/runebell.png" alt="" width="80" height="80"><h1 class="display">RuneBell</h1></div><p class="page-lead">Official token information and issuance record.</p></header><div class="two">'+panel('Token identifiers','<dl class="lines">'+line('Contract address (CA)',chain.config.platformMint||'Pending')+line('Verified launch','Awaiting registration')+'</dl>')+panel('Protocol economics','<p>Subscriptions settle at the price set by each issuer. Platform token information and sale receipts are published separately.</p><nav class="rb-related"><a class="text-link" href="#revenue">Revenue & fees ↗</a><a class="text-link" href="#treasury">Treasury programs ↗</a></nav>')+'</div><nav class="rb-related"><a class="text-link" href="#guide/token">Token guide ↗</a><a class="text-link" href="#verify">Verify a mint ↗</a><a class="text-link" href="#runes">Browse Runes ↗</a></nav>';
 }
 function listSales(query='',status='',sort='newest'){
  const warning=state.error?panel('Connection unavailable','<p>'+esc(state.error)+'</p><button id="retry">Retry connection</button>'):'';
@@ -71,9 +71,25 @@ function drawCalc(){
  $('#calc').innerHTML=line('Wallet commitment',sol(order*10000000n)+' SOL')+line('Allocated',pretty(r.filled)+' lots','big')+line('Settled cost',sol(r.cost)+' SOL')+line('Refund',sol(r.refund)+' SOL')}
  catch(e){$('#calc').textContent=e.message}
 }
+async function showActivity(){
+ const target=$('#program-activity');if(!target)return;
+ if(!state.active){target.textContent=state.error?'Activity unavailable while the network is disconnected.':'The first confirmed launch transaction will appear here.';return}
+ try{const rows=await chain.rpc.getSignaturesForAddress(chain.publicKey(chain.config.program),{limit:8},'confirmed');
+ target.innerHTML=rows.filter(r=>!r.err).map(r=>'<a class="rb-activity-row" href="https://explorer.solana.com/tx/'+esc(r.signature)+'?cluster='+esc(chain.config.cluster)+'" target="_blank" rel="noopener"><span>Program transaction</span><code>'+esc(short(r.signature))+'</code><time>'+esc(r.blockTime?date(r.blockTime):'Slot '+r.slot)+'</time> ↗</a>').join('')||'No recent confirmed transactions.';
+ }catch{target.textContent='Recent transactions could not be loaded.'}
+}
+function issuerDashboard(){
+ if(!chain.connected())return;
+ const own=state.sales.filter(s=>s.creator===chain.connected());
+ const list=own.map(s=>'<a class="card" href="#sale/'+esc(s.id)+'">'+esc(s.name)+' · '+phase(s)+'</a>').join('');
+ const drafts=loadDrafts().map(d=>'<a class="card" href="#studio/'+esc(d.id)+'">'+esc(d.data.name)+' · '+esc(d.data.lots)+' lots</a>').join('');
+ $('#main').insertAdjacentHTML('beforeend','<section class="section"><div class="head"><h2>Your launches</h2><a class="text-link" href="#studio">Create a launch ↗</a></div><div class="cards">'+(list||'<p class="muted">No rounds from this issuer on the configured network.</p>')+'</div></section><section class="section"><h2>Browser drafts</h2><div class="cards">'+(drafts||'<p class="muted">Drafts saved on this device will appear here.</p>')+'</div></section>');
+}
+
 function desk(){
  $('#main').innerHTML=$('#home-layout').innerHTML;
  $('#launchRows').innerHTML=listSales();
+ showActivity();
  if($('#retry'))$('#retry').onclick=async()=>{await refresh();desk()};
 }
 function runes(){
@@ -155,7 +171,7 @@ async function render(){
  else if(['treasury','markets','buyback','rewards','mining'].includes(page))pages.programs(page);
  else if(page==='developers')pages.developers();
  else if(['privacy','terms'].includes(page))pages.siteInfo(page);
- else if(page==='receipts')await receipts();else if(page==='sale')await detail(id);else desk();
+ else if(page==='receipts'){await receipts();if(route()==='receipts')issuerDashboard();}else if(page==='sale')await detail(id);else desk();
  document.title='RuneBell — '+({desk:'Launch desk',platform:'Platform token',runes:'Runes',allocation:'Allocation preview',studio:'Launch studio',etch:'Prepare a Rune',guide:'Protocol guide',receipts:'Receipts',sale:'Launch'}[page]||$('#main h1')?.textContent||'Launch desk');
 }
 addEventListener('hashchange',()=>{render().catch(e=>notify(e.message));window.scrollTo(0,0)});
