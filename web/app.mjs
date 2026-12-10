@@ -52,7 +52,7 @@ function boardCard(sale){
 function platform(){
  const sale=state.sales.find(s=>isPlatformSale(s)&&s.opens<=now());
  if(sale){location.replace('#sale/'+sale.id);return}
- $('#main').innerHTML='<header class="coins-top"><span class="kicker">Platform token</span><div class="rb-identity"><img src="./brand/runebell.png" alt="" width="80" height="80"><h1 class="display">RuneBell</h1></div><p class="page-lead">Official token information and issuance record.</p></header><div class="two">'+panel('Token identifiers','<dl class="lines">'+line('Contract address (CA)',chain.config.platformMint||'Pending')+line('Verified launch','Awaiting registration')+'</dl>')+panel('Protocol economics','<p>Subscriptions settle at the price set by each issuer. Platform token information and sale receipts are published separately.</p><nav class="rb-related"><a class="text-link" href="#revenue">Revenue & fees ↗</a><a class="text-link" href="#treasury">Treasury programs ↗</a></nav>')+'</div><nav class="rb-related"><a class="text-link" href="#guide/token">Token guide ↗</a><a class="text-link" href="#verify">Verify a mint ↗</a><a class="text-link" href="#runes">Browse Runes ↗</a></nav>';
+ $('#main').innerHTML='<header class="coins-top"><span class="kicker">Platform token</span><div class="rb-identity"><img src="./brand/runebell.png" alt="" width="80" height="80"><h1 class="display">RuneBell</h1></div><p class="page-lead">Official token information and issuance record.</p></header><div class="two">'+panel('Token identifiers','<dl class="lines">'+line('Contract address (CA)',chain.config.platformMint||'TBA')+line('Verified launch','Awaiting registration')+'</dl>')+panel('Protocol economics','<p>Subscriptions settle at the price set by each issuer. Platform token information and sale receipts are published separately.</p><nav class="rb-related"><a class="text-link" href="#revenue">Revenue & fees ↗</a><a class="text-link" href="#treasury">Treasury programs ↗</a></nav>')+'</div><nav class="rb-related"><a class="text-link" href="#guide/token">Token guide ↗</a><a class="text-link" href="#verify">Verify a mint ↗</a><a class="text-link" href="#runes">Browse Runes ↗</a></nav>';
 }
 function listSales(query='',status='',sort='newest',limit=6,home=false){
  const warning=state.error?panel('Connection unavailable','<p>'+esc(state.error)+'</p><button id="retry">Retry connection</button>'):'';
@@ -95,6 +95,7 @@ function issuerDashboard(){
 
 function desk(){
  $('#main').innerHTML=$('#home-layout').innerHTML;
+ $('#official-ca').textContent=chain.config.platformMint||'TBA';
  const target=$('#launchRows');
  const paint=()=>{target.innerHTML=listSales('','','',6,true);const retry=target.querySelector('#retry');if(retry)retry.onclick=async()=>{await refresh();desk()}};
  paint();refreshExternal().then(changed=>{if(changed&&target.isConnected)paint()});
@@ -167,6 +168,26 @@ async function render(){
 }
 addEventListener('hashchange',()=>{render().catch(e=>notify(e.message));window.scrollTo(0,0)});
 await refresh();await render();
+let fetchingMint=false;
+async function refreshPlatformMint(){
+ if(document.hidden||fetchingMint)return;
+ fetchingMint=true;
+ try{
+  const response=await fetch('./network.json',{cache:'no-store',signal:AbortSignal.timeout(8000)});
+  if(!response.ok)return;
+  const {platformMint}=await response.json();
+  if(typeof platformMint!=='string'||platformMint===chain.config.platformMint)return;
+  if(platformMint&&chain.publicKey(platformMint).toBase58()!==platformMint)return;
+  chain.config.platformMint=platformMint;
+  if($('#official-ca'))desk();
+  else if(route()==='platform')platform();
+  else if(route()==='runes')$('#filters')?.dispatchEvent(new Event('input'));
+ }catch{/* Keep the last valid address while the configuration is unavailable. */}
+ finally{fetchingMint=false}
+}
+refreshPlatformMint();
+document.addEventListener('visibilitychange',refreshPlatformMint);
+setInterval(refreshPlatformMint,30000);
 setInterval(async()=>{if(document.hidden||!chain.config.program||$('#dialog').open||!['desk','sale','receipts','revenue'].includes(route().split('/')[0])||document.activeElement?.tagName==='INPUT')return;await refresh();await render()},30000);
 
 const menu=document.querySelector('.mobile-toggle'), mobile=document.querySelector('#mobile-nav');
