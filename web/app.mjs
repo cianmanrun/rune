@@ -1,3 +1,4 @@
+import "./backdrop.mjs";
 import {integer,solToLamports,sol,terms,allocation,runeName,etchingFile} from './rules.mjs';
 import * as chain from './chain.mjs';
 const $=s=>document.querySelector(s);
@@ -18,7 +19,7 @@ function modal(html){$('#dialogBody').innerHTML=html;if(!$('#dialog').open)$('#d
 $('#dismiss').onclick=()=>$('#dialog').close();
 function line(a,b,cls=''){return '<div><dt>'+esc(a)+'</dt><dd class="'+cls+'">'+esc(b)+'</dd></div>'}
 const panel=(title,body)=>'<div class="panel"><h3>'+title+'</h3>'+body+'</div>';
-const intro=(title,body)=>'<div class="intro"><h1>'+title+'</h1><p>'+body+'</p></div>';
+const intro=(title,body)=>'<div class="page-top create-top"><h1 class="display">'+title+'</h1><p>'+body+'</p></div>';
 function showWallet(){
  const wallets=chain.availableWallets();
  modal('<h2>Wallet</h2><p>'+esc(chain.connected()||'Choose a Wallet Standard compatible Solana wallet.')+'</p><div class="cards">'+wallets.map((w,i)=>'<button data-wallet="'+i+'">'+esc(w.name)+'</button>').join('')+'</div>'+(!wallets.length?'<p class="muted">Open this page in a Solana wallet browser or enable a compatible wallet extension.</p>':''));
@@ -45,8 +46,17 @@ function drawCalc(){
  catch(e){$('#calc').textContent=e.message}
 }
 function desk(){
- $('#main').innerHTML='<section class="hero"><div class="hero-copy"><span class="kicker">Bitcoin Rune launches</span><h1>One price.<br>Every wallet.</h1><p>Subscribe in SOL during a fixed window. When demand exceeds supply, every wallet receives a proportional allocation.</p><a class="btn accent" href="#studio">Open launch studio ↗</a></div><div class="ticket"><i aria-hidden="true">✳</i><img src="./brand/runebell.png" alt="RuneBell pixel mascot with orange glasses"><span class="kicker">RuneBell / Opening bell</span></div></section><section class="section"><div class="head"><h2>Launch board</h2>'+badge()+'</div>'+listSales()+'</section>'+previewMarkup();
- $('#order').oninput=$('#others').oninput=drawCalc;drawCalc();if($('#retry'))$('#retry').onclick=async()=>{await refresh();desk()};
+ $('#main').innerHTML=$('#home-layout').innerHTML;
+ $('#launchRows').innerHTML=listSales();
+ if($('#retry'))$('#retry').onclick=async()=>{await refresh();desk()};
+}
+function runes(){
+ $('#main').innerHTML='<section class="shell coins-page"><header class="coins-top"><span class="kicker">Runes</span><h1 class="display">Every Rune on RuneBell</h1></header>'+listSales()+'</section>';
+ if($('#retry'))$('#retry').onclick=async()=>{await refresh();runes()};
+}
+function calculator(){
+ $('#main').innerHTML='<div class="shell create-page">'+previewMarkup()+'</div>';
+ $('#order').oninput=$('#others').oninput=drawCalc;drawCalc();
 }
 function field(label,key,value,type='text',wide=false){
  return '<label class="'+(wide?'wide':'')+'">'+label+'<input name="'+key+'" type="'+type+'" value="'+esc(value)+'" required></label>';
@@ -63,7 +73,7 @@ function parseDraft(form){
 function studio(id){
  const existing=loadDrafts().find(x=>x.id===id);
  const d=existing?.data||defaults();
- $('#main').innerHTML=intro('Launch studio','Define the inventory, price and subscription window before opening a round.')+'<div class="tabbar"><a class="sel" href="#studio">Launch terms</a><a href="#etch">Prepare a new Rune</a></div><div class="two"><form class="panel" id="terms"><div class="inputs">'+field('Rune name','name',d.name)+field('Price per lot · SOL','price',d.price)+field('Lots offered','lots',d.lots)+field('Token base units per lot','lotAtoms',d.lotAtoms)+field('Minimum subscribed lots','minimum',d.minimum)+field('Subscription opens · local time','opens',d.opens,'datetime-local')+field('Subscription closes · local time','closes',d.closes,'datetime-local')+'<label class="wide">Registered Solana mint · optional for a draft<input name="mint" value="'+esc(d.mint)+'" spellcheck="false"></label></div><div class="actions"><button type="submit">Save draft</button><button type="button" id="publish" class="light" '+(!state.active?'disabled':'')+'>Open on chain</button></div><p class="status" id="formStatus" role="status"></p></form><aside><div class="panel receipt"><small class="kicker">Launch terms</small><h3 id="draftName">Your Rune</h3><dl class="lines" id="draftStats"></dl></div><div class="panel"><h3>Before opening</h3><p>The issuer locks the full sale inventory. The registered mint must be linked to a Bitcoin Rune by the reserve verifier.</p><div>'+badge()+'</div></div></aside></div><section class="section"><div class="head"><h2>Saved drafts</h2></div><div class="cards">'+(loadDrafts().map(x=>'<a class="card" href="#studio/'+esc(x.id)+'">'+esc(x.data.name)+' · '+esc(x.data.lots)+' lots</a>').join('')||'<p class="muted">Drafts saved in this browser will appear here.</p>')+'</div></section>';
+ $('#main').innerHTML=intro('Launch studio','Define the inventory, price and subscription window before opening a round.')+'<div class="tabbar"><a class="sel" href="#studio">Launch terms</a><a href="#etch">Prepare a new Rune</a></div><div class="two"><form class="lf-panel create-form" id="terms"><div class="inputs">'+field('Rune name','name',d.name)+field('Price per lot · SOL','price',d.price)+field('Lots offered','lots',d.lots)+field('Token base units per lot','lotAtoms',d.lotAtoms)+field('Minimum subscribed lots','minimum',d.minimum)+field('Subscription opens · local time','opens',d.opens,'datetime-local')+field('Subscription closes · local time','closes',d.closes,'datetime-local')+'<label class="wide">Registered Solana mint · optional for a draft<input name="mint" value="'+esc(d.mint)+'" spellcheck="false"></label></div><div class="actions"><button type="submit">Save draft</button><button type="button" id="publish" class="light" '+(!state.active?'disabled':'')+'>Open on chain</button></div><p class="status" id="formStatus" role="status"></p></form><aside><div class="panel receipt"><small class="kicker">Launch terms</small><h3 id="draftName">Your Rune</h3><dl class="lines" id="draftStats"></dl></div><div class="panel"><h3>Before opening</h3><p>The issuer locks the full sale inventory. The registered mint must be linked to a Bitcoin Rune by the reserve verifier.</p><div>'+badge()+'</div></div></aside></div><section class="section"><div class="head"><h2>Saved drafts</h2></div><div class="cards">'+(loadDrafts().map(x=>'<a class="card" href="#studio/'+esc(x.id)+'">'+esc(x.data.name)+' · '+esc(x.data.lots)+' lots</a>').join('')||'<p class="muted">Drafts saved in this browser will appear here.</p>')+'</div></section>';
  const form=$('#terms');
  const summarize=()=>{try{const d=Object.fromEntries(new FormData(form)),lots=integer(d.lots),price=solToLamports(d.price);$('#draftName').textContent=d.name||'Your Rune';$('#draftStats').innerHTML=line('Sale inventory',pretty(lots*integer(d.lotAtoms))+' base units')+line('Price per lot',sol(price)+' SOL')+line('Maximum proceeds',sol(lots*price)+' SOL')+line('Minimum demand',d.minimum+' lots')}catch{$('#draftStats').textContent='Enter valid launch terms.'}};
  form.oninput=summarize;summarize();
@@ -74,7 +84,7 @@ function studio(id){
  }catch(e){$('#formStatus').textContent=e.message}};
 }
 function etch(){
- $('#main').innerHTML=intro('Prepare a Rune','Export a fixed-supply etching plan for the Bitcoin ord wallet.')+'<div class="tabbar"><a href="#studio">Launch terms</a><a class="sel" href="#etch">Prepare a new Rune</a></div><div class="two"><form id="etch" class="panel"><div class="inputs">'+field('Rune name','name','', 'text',true)+field('Fixed whole-unit supply','supply','1000000','text',true)+'</div><div class="actions"><button>Download batch.yaml</button></div><p id="formStatus" class="status" role="status"></p></form>'+panel('After export','<p>Place your inscription image beside the YAML as <code>logo.png</code>. Review the Bitcoin fees in your own ord wallet. This plan uses zero divisibility and premines the full supply.</p><p>After confirmation, record the Rune ID and custody evidence. A verified Solana representation is required before opening a SOL subscription.</p><a href="https://docs.ordinals.com/guides/batch-inscribing.html" target="_blank" rel="noopener">ord batch reference ↗</a>')+'</div>';
+ $('#main').innerHTML=intro('Prepare a Rune','Export a fixed-supply etching plan for the Bitcoin ord wallet.')+'<div class="tabbar"><a href="#studio">Launch terms</a><a class="sel" href="#etch">Prepare a new Rune</a></div><div class="two"><form id="etch" class="lf-panel create-form"><div class="inputs">'+field('Rune name','name','', 'text',true)+field('Fixed whole-unit supply','supply','1000000','text',true)+'</div><div class="actions"><button>Download batch.yaml</button></div><p id="formStatus" class="status" role="status"></p></form>'+panel('After export','<p>Place your inscription image beside the YAML as <code>logo.png</code>. Review the Bitcoin fees in your own ord wallet. This plan uses zero divisibility and premines the full supply.</p><p>After confirmation, record the Rune ID and custody evidence. A verified Solana representation is required before opening a SOL subscription.</p><a href="https://docs.ordinals.com/guides/batch-inscribing.html" target="_blank" rel="noopener">ord batch reference ↗</a>')+'</div>';
  $('#etch').onsubmit=e=>{e.preventDefault();try{const data=new FormData(e.target),text=etchingFile(data.get('name').trim().toUpperCase(),data.get('supply'));const u=URL.createObjectURL(new Blob([text],{type:'application/yaml'}));const a=document.createElement('a');a.href=u;a.download='batch.yaml';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000);$('#formStatus').textContent='Batch file exported. No transaction has been submitted.'}catch(e){$('#formStatus').textContent=e.message}};
 }
 function review(title,summary,label,action,next){
@@ -107,9 +117,29 @@ function guide(){
 async function render(){
  const [page,id]=route().split('/');
  document.querySelectorAll('nav a').forEach(a=>{if(a.hash==='#'+page)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
- if(page==='studio')studio(id);else if(page==='etch')etch();else if(page==='guide')guide();else if(page==='receipts')await receipts();else if(page==='sale')await detail(id);else desk();
- document.title='RuneBell — '+({desk:'Launch desk',studio:'Launch studio',etch:'Prepare a Rune',guide:'Protocol guide',receipts:'Receipts',sale:'Launch'}[page]||'Launch desk');
+ $('#main').className=['desk','runes','allocation'].includes(page)?'':'shell '+(page==='receipts'?'account-page':page==='guide'?'protocol-page':'create-page');
+ if(page==='runes')runes();else if(page==='allocation')calculator();else if(page==='studio')studio(id);else if(page==='etch')etch();else if(page==='guide'){guide();styleGuide();}else if(page==='receipts')await receipts();else if(page==='sale')await detail(id);else desk();
+ document.title='RuneBell — '+({desk:'Launch desk',runes:'Runes',allocation:'Allocation preview',studio:'Launch studio',etch:'Prepare a Rune',guide:'Protocol guide',receipts:'Receipts',sale:'Launch'}[page]||'Launch desk');
 }
 addEventListener('hashchange',()=>{render().catch(e=>notify(e.message));window.scrollTo(0,0)});
 await refresh();await render();
 setInterval(async()=>{if(document.hidden||!chain.config.program||$('#dialog').open||['studio','etch'].includes(route().split('/')[0])||document.activeElement?.tagName==='INPUT')return;await refresh();await render()},30000);
+
+const menu=document.querySelector('.mobile-toggle'), mobile=document.querySelector('#mobile-nav');
+function setMenu(open){mobile.hidden=!open;menu.setAttribute('aria-expanded',String(open));}
+menu.onclick=()=>setMenu(mobile.hidden);
+mobile.onclick=()=>setMenu(false);
+addEventListener('hashchange',()=>setMenu(false));
+
+function styleGuide(){
+ const root=$('#main'), panels=root.querySelectorAll('.two>.panel');
+ if(panels.length!==2)return;
+ const columns=document.createElement('div');columns.className='docs-shell';
+ const side=document.createElement('aside');side.className='docs-side';side.innerHTML='<span class="docs-brand">RuneBell Docs</span><nav><a href="#guide">Protocol guide</a><a href="#studio">Launch studio</a><a href="#allocation">Allocation preview</a></nav>';
+ const article=document.createElement('article');article.className='docs-article';
+ const toc=document.createElement('aside');toc.className='docs-toc';toc.innerHTML='<span>On this page</span>';
+ article.append(root.firstElementChild);
+ for(const panel of panels){while(panel.firstChild)article.append(panel.firstChild)}
+ for(const [index,title] of [...article.querySelectorAll('h3')].entries()){title.id='guide-part-'+index;const a=document.createElement('a');a.href='#guide';a.textContent=title.textContent;a.onclick=event=>{event.preventDefault();title.scrollIntoView()};toc.append(a)}
+ columns.append(side,article,toc);root.replaceChildren(columns);
+}

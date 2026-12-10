@@ -1,7 +1,7 @@
 import { build } from 'esbuild';
 import { mkdir, cp } from 'node:fs/promises';
 await mkdir('dist', { recursive: true });
-for (const asset of ['index.html', 'style.css', 'manifest.webmanifest', 'brand']) {
+for (const asset of ['index.html', 'style.css', 'layout.css', 'fonts', 'manifest.webmanifest', 'brand']) {
   await cp('web/' + asset, 'dist/' + asset, { recursive: true });
 }
 await build({

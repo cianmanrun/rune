@@ -8,6 +8,8 @@ const assert = require('node:assert/strict');
     const errors = [];
     page.on('pageerror', error => {errors.push(error.message);console.error(error.stack)});
     await page.goto('http://127.0.0.1:4173/');
+    await page.getByRole('link',{name:'Open launch studio'}).waitFor();
+    await page.evaluate(()=>location.hash='allocation');
     await page.locator('#calc').getByText('50 lots', {exact:true}).waitFor();
     await page.fill('#others','0');
     await page.locator('#calc').getByText('0 lots', {exact:true}).waitFor();
