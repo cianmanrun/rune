@@ -1,1 +1,0 @@
-import{m as i,c as e,j as p,M as s}from"./index-DOOf4CoT.js";const n=i(e,"/api/mine","/api/mine/send"),m="21000000000000";function l({coin:t,btcOwner:a}){return p.jsx(s,{pool:{pool:t.pool,divisibility:6,unit:t.ticker,supply:t.supplyUnits??m,marketCapBtc:t.market?.marketCapBtc??0,marketCapUsd:t.market?.marketCapUsd??null},btcOwner:a,tick:0,onEtchy:n})}export{l as default};
