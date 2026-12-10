@@ -59,5 +59,5 @@ export function enrich(page){
  const target=root(),sections=reading[page]||[];
  if(sections.length){const addition=document.createElement('div');addition.className='rb-page-reading';addition.innerHTML=sections.map(([title,text])=>section(title,text)).join('');const nav=target.querySelector(':scope > .rb-related');target.insertBefore(addition,nav)}
  if(page==='markets'){target.insertAdjacentHTML('beforeend','<nav class="rb-program-links"><a class="text-link" href="#studio/pool">Prepare a pool ↗</a><a class="text-link" href="#swap">Swap preview ↗</a><a class="text-link" href="#studio/bitcoin">Bitcoin curve planner ↗</a></nav>')}
- if(page==='privacy'){target.insertAdjacentHTML('beforeend','<a class="text-link" href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">Hosting provider privacy statement ↗</a>')}
+ if(page==='privacy'){target.insertAdjacentHTML('beforeend','<p class="muted">Reading a Bitcoin output sends the transaction identifier and output index to Blockstream’s public explorer on the selected network.</p>');target.insertAdjacentHTML('beforeend','<a class="text-link" href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">Hosting provider privacy statement ↗</a>')}
 }

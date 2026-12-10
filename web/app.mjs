@@ -1,4 +1,5 @@
 import {createStudio} from './creator.mjs';
+import {bitcoinInspector} from './bitcoin-tools.mjs';
 import {quoteLab,periodLedger} from './market-tools.mjs';
 import * as pages from './pages.mjs';
 import "./backdrop.mjs";
@@ -146,7 +147,7 @@ async function render(){
  document.querySelectorAll('nav a').forEach(a=>{if(a.hash==='#'+page)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  $('#main').className=['desk','runes','allocation'].includes(page)?'':'shell '+(page==='receipts'?'account-page':page==='guide'?'protocol-page':'create-page');
  if(page==='platform')platform();else if(page==='runes')runes();else if(page==='allocation')calculator();else if(page==='studio')studio(id);else if(page==='etch')etch();else if(page==='guide')pages.docs(id);
- else if(page==='verify')pages.verify(id);
+ else if(page==='verify'){pages.verify(id);bitcoinInspector()}
  else if(page==='migrate')pages.intake();
  else if(page==='revenue'){pages.accounting(state);periodLedger(state)}
  else if(page==='swap')quoteLab();

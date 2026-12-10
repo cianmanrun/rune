@@ -13,7 +13,7 @@ const assert = require('node:assert/strict');
     await page.locator('#calc').getByText('50 lots', {exact:true}).waitFor();
     await page.fill('#others','0');
     await page.locator('#calc').getByText('0 lots', {exact:true}).waitFor();
-    for (const [route, title] of Object.entries({studio:'Launch studio',etch:'Prepare a Rune',receipts:'Your receipts',guide:'Protocol guide'})) {
+    for (const [route, title] of Object.entries({studio:'Launch a Rune.',etch:'Prepare a Rune',receipts:'Your receipts',guide:'Protocol guide'})) {
       await page.evaluate(hash => location.hash = hash, route);
       await page.getByRole('heading',{name:title,exact:true}).first().waitFor();
     }
