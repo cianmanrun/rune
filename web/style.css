@@ -50,3 +50,41 @@ dialog{background:#101010;color:var(--ink);border:1px solid var(--line-2);border
  .hero .rb-ca{animation:rb-brand-arrive .65s .12s both}
  .hero .hero-foot{animation:rb-brand-arrive .74s .16s both}
 }
+
+/* Square interface surfaces; logos, charts and animated artwork keep their native shapes. */
+.site-header :is(nav, a, button, .bell-menu, .wallet-menu),
+#mobile-nav:not([hidden]), dialog, dialog button, #notice:not(:empty),
+#main :is(a, button, input:not([type=radio]):not([type=checkbox]):not([type=range]), select, textarea,
+ .panel, .lf-panel, .proof-tile, .how-steps, .journey, .journey-node, .create-buy, .search-box,
+ .lp-avatar, .coin-card-badge, .rb-ca, .rb-code, .rb-identity img, .rune-avatar img, .lf-pair, .lf-pair-art,
+ .lf-steps li, .lf-steps li span, .lp-stats, .coin-table, .account-stats, .doc-callout, .doc-table,
+ .status-msg, .status-badge, .bond-bar, .bond-bar i, .lf-textarea, .sort-select, .chip, .tag) {
+ border-radius: 0;
+}
+#main button.lf-image, #main .rb-composer button.lf-image, #main .rb-mode-row button {
+ border-radius: 0 !important;
+}
+.site-header .nav-pill, #mobile-nav:not([hidden]), dialog {
+ border-color: #45413c;
+ background-color: #100f0e;
+}
+.nav-pill a[aria-current="page"], #mobile-nav a[aria-current="page"] {
+ box-shadow: inset 0 -2px #ff943f;
+}
+#main :is(.coin-card, .lf-panel, .proof-tile, .panel, .rb-ca) {
+ border-color: #393530;
+}
+#main .coin-card:hover, #main .coin-card:focus-visible {
+ border-color: #cc824a;
+ box-shadow: inset 3px 0 #ff943f;
+}
+#main .rb-ca, #main .coin-card-badge {
+ box-shadow: inset 2px 0 #ce7b3a;
+}
+.site-header .button:not(:focus-visible), #main .hero-actions .button:not(:focus-visible) {
+ clip-path: polygon(0 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%);
+}
+:is(.site-header, #main, dialog) :is(a,button,input,select,textarea):focus-visible {
+ outline: 2px solid #ffa766;
+ outline-offset: 2px;
+}
