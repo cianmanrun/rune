@@ -14,6 +14,17 @@ const assert = require('node:assert/strict');
       await page.evaluate(hash => location.hash = hash, route);
       await page.getByRole('heading',{name:title,exact:true}).first().waitFor();
     }
+    await page.evaluate(() => location.hash = 'studio');
+    await page.locator('input[name="name"]').fill('RUNE•BELL');
+    await page.getByRole('button',{name:'Save draft'}).click();
+    await page.waitForURL('**/#studio/*');
+    await page.reload();
+    assert.equal(await page.locator('input[name="name"]').inputValue(), 'RUNE•BELL');
+    await page.getByRole('link',{name:'Prepare a new Rune'}).click();
+    await page.locator('input[name="name"]').fill('RUNE•BELL');
+    const pendingDownload = page.waitForEvent('download');
+    await page.getByRole('button',{name:'Download batch.yaml'}).click();
+    assert.equal((await pendingDownload).suggestedFilename(),'batch.yaml');
     await page.click('#wallet');
     await page.locator('dialog[open]').waitFor();
     assert.deepEqual(errors,[]);
