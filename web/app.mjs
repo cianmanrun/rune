@@ -1,3 +1,4 @@
+import activitySnapshot from './recent-activity.json';
 import {featuredRunes,externalGrid,externalDetail,refreshExternal} from './external-runes.mjs';
 import {createStudio} from './creator.mjs';
 import {bitcoinInspector} from './bitcoin-tools.mjs';
@@ -78,12 +79,39 @@ function drawCalc(){
  $('#calc').innerHTML=line('Wallet commitment',sol(order*10000000n)+' SOL')+line('Allocated',pretty(r.filled)+' lots','big')+line('Settled cost',sol(r.cost)+' SOL')+line('Refund',sol(r.refund)+' SOL')}
  catch(e){$('#calc').textContent=e.message}
 }
+let activitySequence=0;
 async function showActivity(){
  const target=$('#program-activity');if(!target)return;
- if(!state.active){target.textContent=state.error?'Activity unavailable while the network is disconnected.':'The first confirmed launch transaction will appear here.';return}
- try{const rows=await chain.rpc.getSignaturesForAddress(chain.publicKey(chain.config.program),{limit:8},'confirmed');
- target.innerHTML=rows.filter(r=>!r.err).map(r=>'<a class="rb-activity-row" href="https://explorer.solana.com/tx/'+esc(r.signature)+'?cluster='+esc(chain.config.cluster)+'" target="_blank" rel="noopener"><span>Program transaction</span><code>'+esc(short(r.signature))+'</code><time>'+esc(r.blockTime?date(r.blockTime):'Slot '+r.slot)+'</time> ↗</a>').join('')||'No recent confirmed transactions.';
- }catch{target.textContent='Recent transactions could not be loaded.'}
+ const seq=++activitySequence,mint=chain.config.platformMint;
+ const groups=[];
+ const add=(name,rows)=>groups.push({name,rows});
+ if(mint)add('Official token · Solana',mint===activitySnapshot.mint?activitySnapshot.token:[]);
+ add('Rune sales · UniSat',activitySnapshot.sales);
+ if(state.active)add('RuneBell program · '+chain.config.cluster,[]);
+ function paint(){
+  if(!target.isConnected||activitySequence!==seq)return;
+  target.innerHTML=groups.map(g=>'<section><h3>'+esc(g.name)+'</h3>'+(!g.fresh&&g.rows.length?'<small class="muted">Saved on '+esc(date(activitySnapshot.at))+'</small>':'')+
+   (g.rows.length?g.rows.map(r=>'<a class="rb-activity-row" href="'+esc(r.url)+'" target="_blank" rel="noopener"><span>'+esc(r.label)+'</span><code>'+esc(r.detail)+'</code><time>'+esc(date(r.time))+'</time> ↗</a>').join(''):'<p class="muted">'+(g.failed?'Source unavailable.':g.fresh?'No recent records.':'Loading…')+'</p>')+'</section>').join('');
+ }
+ paint();
+ const sigRows=(rows,cluster)=>rows.filter(r=>!r.err&&r.blockTime>0&&/^[1-9A-HJ-NP-Za-km-z]{80,90}$/.test(r.signature)).slice(0,4).map(r=>({label:'Confirmed transaction',detail:short(r.signature),time:r.blockTime,url:'https://explorer.solana.com/tx/'+r.signature+'?cluster='+encodeURIComponent(cluster)}));
+ const post=async(url,body)=>{
+  const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(8000)});
+  if(!res.ok)throw Error();return res.json();
+ };
+ async function update(group,fn){
+  try{group.rows=await fn();group.fresh=true}catch{group.failed=true}paint();
+ }
+ if(mint)update(groups[0],async()=>{
+  const j=await post('https://api.mainnet-beta.solana.com',{jsonrpc:'2.0',id:1,method:'getSignaturesForAddress',params:[mint,{limit:12,commitment:'confirmed'}]});
+  return sigRows(j.result,'mainnet-beta');
+ });
+ update(groups[mint?1:0],async()=>{
+  const j=await post('https://open-api.unisat.io/v3/market/runes/auction/actions',{filter:{nftType:'runes',event:'Sold'},start:0,limit:12});
+  if(j.code!==0)throw Error();
+  return j.data.list.filter(r=>r.event==='Sold'&&r.name&&r.price>0&&r.timestamp>0&&/^[\da-f]{64}$/.test(r.txid)).sort((a,b)=>b.timestamp-a.timestamp).slice(0,4).map(r=>({label:r.name,detail:Number(r.price).toLocaleString('en-US')+' sats',time:Math.floor(r.timestamp/1000),url:'https://mempool.space/tx/'+r.txid}));
+ });
+ if(state.active)update(groups.at(-1),async()=>sigRows(await chain.rpc.getSignaturesForAddress(chain.publicKey(chain.config.program),{limit:8},'confirmed'),chain.config.cluster));
 }
 function issuerDashboard(){
  if(!chain.connected())return;
@@ -189,6 +217,7 @@ async function refreshPlatformMint(){
 refreshPlatformMint();
 document.addEventListener('visibilitychange',refreshPlatformMint);
 setInterval(refreshPlatformMint,5000);
+setInterval(()=>{if(!document.hidden && route()==='desk')showActivity()},60000);
 setInterval(async()=>{if(document.hidden||!chain.config.program||$('#dialog').open||!['desk','sale','receipts','revenue'].includes(route().split('/')[0])||document.activeElement?.tagName==='INPUT')return;await refresh();await render()},30000);
 
 const menu=document.querySelector('.mobile-toggle'), mobile=document.querySelector('#mobile-nav');

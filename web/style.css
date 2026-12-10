@@ -39,3 +39,5 @@ dialog{background:#101010;color:var(--ink);border:1px solid var(--line-2);border
 .rb-ca{display:flex;align-items:baseline;justify-content:center;gap:.8em;margin:14px auto 0;width:fit-content;max-width:min(90vw,38rem);padding:7px 13px;border:1px solid #ffffff40;border-radius:8px;background:#111;color:#eee;font:500 13px/1.4 monospace;letter-spacing:normal}
 .rb-ca>span{color:#aaa}.rb-ca code{font:inherit;overflow-wrap:anywhere;user-select:all}
 .nav-actions .rb-x{flex:none;display:inline-flex;align-items:center;justify-content:center;width:34px;height:36px;color:inherit}.rb-x:hover,.rb-x:focus-visible{color:#ffa66d}
+
+#program-activity>section{min-width:0}#program-activity h3{font-size:14px;margin:15px 0 6px}#program-activity small{display:block;margin-bottom:6px}#program-activity .rb-activity-row span{overflow-wrap:anywhere}

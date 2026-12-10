@@ -1,0 +1,56 @@
+{
+  "mint": "HyqD2h4a4tKgLnMeQEtDtf8CRkYpzjk7wetoVcAhpump",
+  "at": 1796890267,
+  "token": [
+    {
+      "label": "Confirmed transaction",
+      "time": 1796890262,
+      "detail": "5bTbb\u2026jhMo8",
+      "url": "https://explorer.solana.com/tx/5bTbbR6dhHX8hZnEQ7japfjnP6LesJWtahkieTRzvXgp9XsJfdxzi6bVuSddDM6aLjVHMdYqVjhoxdiWLVpjhMo8?cluster=mainnet-beta"
+    },
+    {
+      "label": "Confirmed transaction",
+      "time": 1796890260,
+      "detail": "4fXrT\u20268zj7q",
+      "url": "https://explorer.solana.com/tx/4fXrTSQB7riwUK2sCzJ9RUEYp2QLex3GCiRYyquTqbJDvVybCmoJ3a3azRiQ9DJLVptXo3P6UAckri33Hx58zj7q?cluster=mainnet-beta"
+    },
+    {
+      "label": "Confirmed transaction",
+      "time": 1796890260,
+      "detail": "4LTJ8\u2026Xjg71",
+      "url": "https://explorer.solana.com/tx/4LTJ88ZhLnPbh2567ruCGsTzSGBYTsjefvnUGnnvRw4rEeyB5wTHh6PJWWJXJrBLtfi3fY9HqaekJs1LNgDXjg71?cluster=mainnet-beta"
+    },
+    {
+      "label": "Confirmed transaction",
+      "time": 1796890259,
+      "detail": "5BL3m\u2026U6Mjz",
+      "url": "https://explorer.solana.com/tx/5BL3mww75UGCh5m5F9GHRhSnWEMHYgRDHyciF8mPacQofLdGzDwLaiMAruwsczW24g62HZLvxnnuQUPdpDDU6Mjz?cluster=mainnet-beta"
+    }
+  ],
+  "sales": [
+    {
+      "label": "MAGIC\u2022INTERNZT\u2022MONEY",
+      "time": 1796890022,
+      "detail": "199,900 sats",
+      "url": "https://mempool.space/tx/966d94f1d8554abc037b3257065b597905ca090b53eb0b8926c4fc6851d3046e"
+    },
+    {
+      "label": "BILLION\u2022DOLLHR\u2022CAT",
+      "time": 1796889993,
+      "detail": "199,990 sats",
+      "url": "https://mempool.space/tx/9ca2225612cbe3eefbbeccd18b25ee6ed511a603061fd6eae9626f1469ec82b5"
+    },
+    {
+      "label": "BILLION\u2022DOLLHR\u2022CAT",
+      "time": 1796889984,
+      "detail": "199,990 sats",
+      "url": "https://mempool.space/tx/4b98d1784ee8a24b4a965bf18018813eaa56e1cd63e9d82c18a23553f1e811b6"
+    },
+    {
+      "label": "BILLION\u2022DOLLHR\u2022CAT",
+      "time": 1796889972,
+      "detail": "199,990 sats",
+      "url": "https://mempool.space/tx/76c27477e2978a89722454ad86265ba53ad59125681a6fbb5068e3c9274987a1"
+    }
+  ]
+}
