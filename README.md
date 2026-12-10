@@ -9,3 +9,9 @@ site 包含从 etchy.fun 获取的浏览器发布版、路由、图表、Worker�
 本包包含已编译的公开前端。原始开发仓库、后台、私人账户数据、实时事件流及交易服务不在包中。服务只监听本机，钱包签名、发币、跨链和真实交易未接入。页面中的历史数据不代表当前链上状态。
 
 原站 https://etchy.fun/ ，公共数据来源 https://api.etchy.fun/ 。
+
+## GitHub Pages
+
+公开只读站点位于 https://cianmanrun.github.io/rune/ 。静态版使用仓库里的页面、图片和数据快照。在线版不会提交发币、交易或钱包请求。部分逐笔历史及未归档的查询仅在本地服务联网时可用。
+
+每次推送到 main 后，GitHub Actions 运行 python pages/build.py 并部署生成的 _pages 目录。本地 Python 服务仍然从 site 与 data 运行。
