@@ -69,7 +69,10 @@ function listSales(query='',status='',sort='newest',limit=6,home=false){
  const pinned=!all.some(isPlatformSale)&&!status&&('runebell official platform token '+chain.config.platformMint).toLowerCase().includes(needle)?boardCard(null):'';
  const saleIds=all.map(s=>s.rune);
  const featured=home?featuredRunes(saleIds):{cards:'',ids:[]};
- const cards=pinned+launches.map(boardCard).join('')+featured.cards;
+ const official=launches.filter(isPlatformSale).map(boardCard).join('');
+ const rune0=!status&&'rune0 rune asset'.includes(needle)
+  ? '<article class="lp-card coin-card" aria-label="RUNE0, Rune asset"><div class="coin-card-media"><span class="lp-avatar card"><img src="./brand/rune0.jpg" alt="RUNE0 logo" style="width:100%;height:100%;object-fit:contain;background:#000"></span><span class="coin-card-badge">Rune asset</span></div><div class="coin-card-body"><div class="coin-card-head"><strong>RUNE0</strong></div><a class="text-link" href="./brand/rune0.jpg" target="_blank" rel="noopener">View artwork &#8599;</a></div></article>' : '';
+ const cards=pinned+official+rune0+launches.filter(s=>!isPlatformSale(s)).map(boardCard).join('')+featured.cards;
  const external=status?'':externalGrid({query,sort,limit,home,exclude:[...saleIds,...featured.ids]});
  return (cards?'<div class="lp-grid coin-cards">'+cards+'</div>':external?'':'<p class="status-msg muted">No matching Runes.</p>')+warning+external;
 }
