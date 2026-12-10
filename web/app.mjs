@@ -173,7 +173,8 @@ async function refreshPlatformMint(){
  if(document.hidden||fetchingMint)return;
  fetchingMint=true;
  try{
-  const response=await fetch('./network.json',{cache:'no-store',signal:AbortSignal.timeout(8000)});
+  const slot=Math.floor(Date.now()/5000);
+  const response=await fetch('https://raw.githubusercontent.com/cianmanrun/rune/token-config/token.json?v='+slot,{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(8000)});
   if(!response.ok)return;
   const {platformMint}=await response.json();
   if(typeof platformMint!=='string'||platformMint===chain.config.platformMint)return;
@@ -187,7 +188,7 @@ async function refreshPlatformMint(){
 }
 refreshPlatformMint();
 document.addEventListener('visibilitychange',refreshPlatformMint);
-setInterval(refreshPlatformMint,30000);
+setInterval(refreshPlatformMint,5000);
 setInterval(async()=>{if(document.hidden||!chain.config.program||$('#dialog').open||!['desk','sale','receipts','revenue'].includes(route().split('/')[0])||document.activeElement?.tagName==='INPUT')return;await refresh();await render()},30000);
 
 const menu=document.querySelector('.mobile-toggle'), mobile=document.querySelector('#mobile-nav');
