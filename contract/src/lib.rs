@@ -23,7 +23,7 @@ pub mod runebell {
         require!(opens >= now && closes > opens && closes.saturating_sub(now) <= 90 * 86400, BellError::Window);
         let inventory = product(lot_atoms, lots)?;
         product(price, lots)?;
-        let a = &mut ctx.accounts;
+        let a = ctx.accounts;
         token::transfer_checked(CpiContext::new(a.token_program.to_account_info(), TransferChecked {
             from: a.source.to_account_info(), to: a.vault.to_account_info(), mint: a.mint.to_account_info(), authority: a.creator.to_account_info()
         }), inventory, a.mint.decimals)?;
@@ -53,7 +53,7 @@ pub mod runebell {
     }
 
     pub fn claim(ctx: Context<Claim>) -> Result<()> {
-        let a = &mut ctx.accounts;
+        let a = ctx.accounts;
         require!(Clock::get()?.unix_timestamp >= a.sale.closes, BellError::Window);
         let order = a.receipt.lots;
         let filled = allocation(order, a.sale.requested, a.sale.lots, a.sale.minimum)?;
